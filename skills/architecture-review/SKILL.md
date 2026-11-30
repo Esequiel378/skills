@@ -25,7 +25,7 @@ If the user did not give the doc path, queue a ticket naming the missing doc. Co
 - **Known constraints**
 - **Decisions not up for debate**
 
-A review with invented context produces invented findings. Ground every inferred input in a file you read. Never guess an input the repo does not show; if the repo shows nothing, add it to "Decided by default" as unknown.
+A review with invented context produces invented findings. Ground every inferred input in a file you read. Never guess an input the repo does not show. If the repo shows nothing, record the input as unknown in "Decided by default".
 
 ## Persona
 
