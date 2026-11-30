@@ -84,7 +84,7 @@ spec, a scratch pad, or a home for implementation decisions.
 
 ### Write ADRs sparingly
 
-If all three conditions hold, write the ADR and add it to "Decided by default":
+If all three conditions hold, write the ADR. Add the record to "Decided by default":
 
 1. **Hard to reverse** — the cost of changing your mind later is meaningful.
 2. **Surprising without context** — a future reader will wonder "why did they
