@@ -27,13 +27,13 @@ review because they want it attacked. Everything below follows from that.
 
 ## 0. Gather inputs
 
-- If the user gave no doc, ask for the path, URL, or pasted text. Block.
+- If the user gave no doc, queue a ticket naming the missing doc. Continue with other work.
 - Read the whole doc before forming any finding.
 - Read every linked doc you can reach.
 - If you cannot open a link, list it under "Left out" in the report.
 - If the doc names code, schemas, or configs in a repo you can read, read them.
 - Find what the author asks of reviewers: approval, direction, or detail.
-- If the doc does not say, ask the user. Continue as if the ask is approval.
+- If the doc does not name its ask, assume approval. Add the assumption to "Decided by default".
 - If the doc already has review comments, read them.
 
 ## 1. Restate the doc
