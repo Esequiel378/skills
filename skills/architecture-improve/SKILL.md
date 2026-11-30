@@ -63,13 +63,13 @@ The choice of candidate sets scope. Do not ask the user which candidate to explo
 
 ### 3. Grilling loop
 
-Once a candidate is picked, call the Skill tool with "plan-grill" to walk the decision tree: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+Once a candidate is picked, run "plan-grill". Cover constraints, dependencies, the deepened module, its seam, and surviving tests.
 
 Side effects happen inline as decisions crystallize; call the Skill tool with "domain-modeling" to keep the domain model current as you go:
 
 - **Naming a deepened module after a concept not in `CONTEXT.md`?** Add the term to `CONTEXT.md`. Create the file lazily if it doesn't exist.
 - **Sharpening a fuzzy term during the conversation?** Update `CONTEXT.md` right there.
-- **User rejects the candidate with a load-bearing reason?** Write an ADR so future architecture reviews don't re-suggest it. Add it to "Decided by default". Only write it when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
+- **User rejects the candidate with a load-bearing reason?** Write an ADR so future architecture reviews don't re-suggest it. Add it to "Decided by default". If the reason is ephemeral or self-evident, skip the ADR.
 - **Want to explore alternative interfaces for the deepened module?** Call the Skill tool with "codebase-design" and use its design-it-twice parallel sub-agent pattern.
 
 ## Decide by default
