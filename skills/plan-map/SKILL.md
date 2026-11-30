@@ -93,12 +93,12 @@ Most decisions have a recommended option, so the lead takes it and moves on. A h
 
 ## Ticket types
 
-Every ticket is either **HITL** (human in the loop, worked *with* a human who speaks for themselves) or **AFK**, driven by the agent alone. If a HITL ticket's decision meets no blocking criterion, decide it by default under the sort rule. Record it under "Decided by default". If the decision meets a blocking criterion, the human decides it. Put its question in the question set, or queue it.
+Every ticket is either **HITL** (human in the loop, worked *with* a human who speaks for themselves) or **AFK**, driven by the agent alone. If a HITL ticket's decision meets no blocking criterion, decide it by default under the sort rule. Record it under "Decided by default". If the decision meets a blocking criterion, the human decides it. At planning time, put its question in the question set. Mid-run, queue it.
 
 - **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Dispatch a subagent to resolve it. Use when knowledge outside the current working directory is required.
-- **Prototype** (HITL): Raise the fidelity of the discussion with a cheap, rough, concrete artifact to react to: an outline, a rough take, a stub, or throwaway UI/logic code. Build the roughest version that answers the question. Link it from the issue as an asset. Use when "how should it look" or "how should it behave" is the key question. If the prototype answers a taste call on something users see, queue the user's reaction as a ticket. Continue with other work. Otherwise decide by default.
+- **Prototype** (HITL): Raise the fidelity of the discussion with a cheap, rough, concrete artifact to react to: an outline, a rough take, a stub, or throwaway UI/logic code. Build the roughest version that answers the question. Link it from the issue as an asset. Use when "how should it look" or "how should it behave" is the key question. If the prototype needs a user-visible taste decision, queue a ticket for the user's reaction. Continue with other work. Otherwise decide by default.
 - **Grilling** (HITL): Conversation. Use it only when the sort rule blocks. Run plan-grill on the blocked decision.
-- **Task** (HITL or AFK): Manual work that must happen before a *decision* can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that *does* rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. Drive it alone where you can (AFK). If you cannot do it alone, queue a ticket holding a precise checklist (HITL). Continue with other work. Resolve it when the work is done. Record what was done, plus any resulting facts later tickets depend on: credentials location, new URLs, row counts.
+- **Task** (HITL or AFK): Manual work that must happen before a *decision* can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that *does* rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. If no blocking criterion applies, do the work alone (AFK). If you cannot do it alone, queue a ticket holding a precise checklist (HITL). Continue with other work. Resolve it when the work is done. Record what was done, plus any resulting facts later tickets depend on: credentials location, new URLs, row counts.
 
 ## Fog of war
 
@@ -129,9 +129,9 @@ Two modes. In both, one lead walks the whole frontier in one session.
 
 The user invokes with a loose idea.
 
-1. State the destination: what this map is finding its way to, whether a spec, a decision, or a change. If the ask does not state a destination, block until the user states one. Otherwise draft it from the ask. Run domain-modeling. The destination fixes the scope, so settle it first.
-2. Map the frontier, breadth-first. Fan out across the whole space rather than deep on any one thread. Surface the open decisions and the first steps takeable now. Apply the sort rule to every open decision. Add each blocked decision's question to the question set. If the question set is nonempty, send it once as one numbered message. Block until the user answers.
-3. If this surfaces no fog, you don't need a map. The way to the destination is already clear, and the journey fits one session. Skip the map. Resolve the work in this session. Record that choice under "Decided by default".
+1. Name the destination: the spec, decision, or change this map seeks. If the ask does not state a destination, block until the user states one. Otherwise draft it from the ask. The destination fixes the scope.
+2. Map the frontier, breadth-first. Fan out across the whole space rather than deep on any one thread. Surface the open decisions and the first steps takeable now. Classify every open decision against the sort rule. Add each blocking decision's question to the question set. If the question set is nonempty, send it once as one numbered message. If the question set is nonempty, block until the user answers. Mark planning questions collected, even when the question set is empty.
+3. If this surfaces no fog, you don't need a map. The way to the destination is already clear, and the journey fits one session. Skip map creation. Record that choice under "Decided by default". If Notes authorizes execution, resolve the work in this session. Otherwise show the clear route. End charting here.
 4. Create the map issue with the label `plan-map:map`. Fill in Destination and Notes. Leave Decisions so far empty. Sketch the fog into **Not yet specified**.
 5. Create the tickets you can specify now as child issues of the map.
 6. Wire the blocking edges in a second pass. Issues need numbers before they can reference each other.
@@ -144,19 +144,31 @@ The user invokes with a loose idea.
 The user invokes with a map, by URL or number. A ticket is optional. Without one, you pick the next decision, not the user.
 
 1. Read the map issue. Load the low-res view, not every ticket body.
-2. If the user named a ticket, use it first. Otherwise take the first frontier ticket in map order. Skip every ticket you queued in this session.
+2. If the user named a ticket, use it first. Otherwise take the first frontier ticket in map order. Skip every ticket you queued in this session. If no eligible ticket remains, go to step 13.
 3. Claim the ticket. Assign it to the user before any work.
 4. Zoom as needed: fetch the full body of any related or closed ticket on demand.
-5. Run whichever skills the map's `## Notes` block names. If this session has sent no question set, collect every must-ask question for the whole frontier into one. If the question set is nonempty, send it as one numbered message. Block until the user answers. Then resolve the ticket per its type, and apply the sort rule to its decision.
+5. Before resolving the first ticket, collect every must-ask question for the whole frontier.
+   If planning questions were already collected, skip collection.
+   If planning questions were already collected, reuse their answers.
+   If uncollected planning questions remain, send them as one numbered question set.
+   If you sent a new nonempty question set, block until the user answers.
+   Mark planning questions collected, even when the question set is empty.
+   If a new blocking criterion or missing input appears, queue the ticket before acting.
+   If you queued the ticket, skip steps 6–12.
+   Apply the sort rule before acting on the ticket's decision.
+   Run whichever skills the map's `## Notes` block names within these question-set and queue rules.
+   Resolve the ticket per its type.
+   If the ticket needs missing input or a new blocking decision, queue it.
+   If you queued the ticket, skip steps 6–12.
 6. Post the answer as a resolution comment on the ticket. Put the "Decided by default" list in it.
 7. Close the ticket.
 8. Append a one-line gist plus link to the map's Decisions so far.
-9. Create any newly-surfaced tickets, then wire their blocking edges.
+9. Create any newly-surfaced tickets. Wire their blocking edges.
 10. Graduate any fog the answer made specifiable. Delete each graduated patch from **Not yet specified** so it lives only as its new ticket.
 11. If the answer reveals a ticket sits beyond the destination, rule it out of scope. Don't resolve it on the route.
 12. If the decision invalidates other parts of the map, update or delete those tickets.
-13. If the frontier still holds a ticket you did not queue, return to step 2. If only queued tickets remain, show them and stop. If the map has no open tickets and its destination is filed build tickets, apply the next two lines.
-    - If you dropped a build ticket, or usage limits are short, ask the user whether to start `/batch-orchestrate <build ticket refs>`. Show the command.
+13. If the frontier still holds a ticket you did not queue, return to step 2. If no frontier ticket remains, show any unresolved tickets. If unresolved tickets remain, stop. If the map has no open tickets and its destination is filed build tickets, apply the next two lines.
+    - If tickets were dropped or usage limits are short, ask whether to start `/batch-orchestrate <build ticket refs>`. Show the command.
     - Otherwise start `/batch-orchestrate <build ticket refs>`.
 
 The user may run unblocked tickets in parallel. Expect other sessions to edit the tracker concurrently.
