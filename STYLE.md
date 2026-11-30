@@ -98,7 +98,10 @@ Do not reword them per skill.
 > Put the list in the ticket resolution comment. Put the same list in the PR body.
 
 **Queue**
-> If a blocker appears mid-run, queue it. Name the missing input in the ticket. Continue with other work.
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
 
 **Question set**
-> Before work starts, collect every must-ask question. Send the question set as one numbered message at planning time. Block until the user answers.
+> At planning time, collect every must-ask question. If the question set is nonempty, send it as one numbered message.
+> If the question set is nonempty, block until the user answers.
