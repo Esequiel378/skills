@@ -50,7 +50,9 @@ Before writing any code:
 
 Take the interface and the behaviors from the ticket's acceptance criteria.
 
-If the ticket has no criteria, apply this rule to every open decision about the interface and the behaviors:
+If the ticket has no criteria, derive the interface and the behaviors using these blocks.
+
+For every open decision or missing input, apply these blocks:
 
 > Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
 > If it spends money, block. If it touches secrets or credentials, block.
@@ -63,7 +65,10 @@ If the ticket has no criteria, apply this rule to every open decision about the 
 > If no default exists because an input is missing, queue a ticket naming the missing input.
 > Continue with other work.
 
-- [ ] Record the interface changes the criteria need
+> At planning time, collect every must-ask question. If the question set is nonempty, send it as one numbered message.
+> If the question set is nonempty, block until the user answers.
+
+- [ ] Record the planned interface changes
 - [ ] Record the behaviors to test, in priority order (behaviors, not implementation steps)
 - [ ] Identify opportunities for [deep modules](../codebase-design/SKILL.md) (small interface, deep implementation)
 - [ ] Design interfaces for [testability](../codebase-design/SKILL.md)
