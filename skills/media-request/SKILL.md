@@ -18,7 +18,7 @@ Good: `Requested *Dune: Part Two* (2024) in 1080p. Radarr is searching.`
 
 ## Flow
 
-1. **Parse.** Read the title, the optional year, the type hint ("the show"), the seasons, and the quality. Never ask for anything the user did not leave open. Take a default for seasons and quality. Block only on an ambiguous title, a delete or a blocklist.
+1. **Parse.** Read the title, the optional year, the type hint ("the show"), the seasons, and the quality. Never ask for anything the user did not leave open. Take a default for seasons and quality. Apply the Sort block to other open decisions.
    - If the user asks for status ("is <title> ready", "how's <title> going") or a delete, check the library first.
    - Run `radarr_list_movies` and `sonarr_list_series`. If exactly one item matches the title, use it. Skip steps 2 and 3.
 2. **Search.** Run `seerr_search` with the title.
@@ -86,7 +86,10 @@ Apply the Record block to each default.
 > Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
 > Put the list in the ticket resolution comment. Put the same list in the PR body.
 
-Apply the Queue block when a decision blocks mid-run or an input is missing.
+For ambiguous titles, deletes, and blocklists, ask the user. Block until they answer. Never queue these confirmations.
+These confirmation rules override the Queue block, including mid-run.
+
+For other decisions, apply the Queue block when a decision blocks mid-run or an input is missing.
 
 > If a blocking criterion appears mid-run, queue it instead of blocking.
 > If no default exists because an input is missing, queue a ticket naming the missing input.
