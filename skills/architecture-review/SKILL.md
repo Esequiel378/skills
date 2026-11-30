@@ -9,7 +9,13 @@ Produce a principal-architect review of an architecture document. Blunt, precise
 
 ## Required inputs
 
-The review is shaped by project context. If the user did not provide all seven, ask once before reviewing. Do not assume.
+The review is shaped by project context. Take each input the user gave.
+
+If the user did not give stage, team size, stack, domain or constraints, read the repo for it. Read the README, the manifests, the commit history and the docs. Add each inferred value to "Decided by default".
+
+If the user did not give "Decisions not up for debate", assume none. Add the assumption to "Decided by default".
+
+If the user did not give the doc path, queue a ticket naming the missing doc. Continue with other work.
 
 - **Doc path** (the file to review)
 - **Stage** — POC / early production / scaling
@@ -19,7 +25,7 @@ The review is shaped by project context. If the user did not provide all seven, 
 - **Known constraints**
 - **Decisions not up for debate**
 
-A review with invented context produces invented findings. Refuse to start without these.
+A review with invented context produces invented findings. Ground every inferred input in a file you read. Never guess an input the repo does not show; if the repo shows nothing, add it to "Decided by default" as unknown.
 
 ## Persona
 
@@ -71,11 +77,12 @@ The same pattern is correct at one stage and theater at another. Severity is sta
 
 If the doc is a generic reference but the project is specific, **name the mismatch as a top-level finding.** Generic style guides ≠ project-specific designs. A style guide that pretends to be a design is the failure mode to catch.
 
-## Closing — mandatory, in this order
+## Closing — mandatory, in this order (item 4 only when it applies)
 
 1. **3 things that would most hurt the company if left unfixed** — pull from the blockers and majors. One paragraph each. Concrete consequence.
 2. **3 things that look questionable but are fine** — name them, explain in 1–2 sentences each why the obvious objection is wrong here. This is the ONLY place positives appear.
 3. **Honest assessment** — is this architecture appropriate for the project's current stage, or is it cosplay? Pick one of the two words. Justify in 2–4 sentences. Cosplay is not an insult; it is a diagnosis — generic ceremony imported without the conditions that justify it.
+4. **Decided by default** — one line per inferred or assumed input: the choice, the alternative rejected, one line of why. Omit this item when the user gave all seven.
 
 ## Red flags — if you catch yourself doing any of these, stop and rewrite
 
@@ -100,3 +107,22 @@ If the doc is a generic reference but the project is specific, **name the mismat
 | Explain why dimension 4 doesn't apply at length | One sentence, move to dimension 5 |
 | Note pros per dimension | Save them for "3 things that are fine" |
 | Hedge the cosplay verdict | Pick one word. Justify in 2–4 sentences. |
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
