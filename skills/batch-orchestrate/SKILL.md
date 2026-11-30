@@ -80,12 +80,12 @@ These four blocks name the rules. Steps below apply them by name.
 
 Then sort what step 2 listed:
 
-1. Apply the Sort block to every listed question.
-2. If a question decides by default, take your recommended option. Record it.
-3. Add every question that blocks to the question set.
-4. If a ticket is thin, run [ticket-write](../ticket-write/SKILL.md) on it. Do not ask first.
-5. Apply the Question set block. Send the set before section 3.
-6. If a question has no default because an input is missing, apply the Queue block.
+1. If an input is missing, apply the Queue block. Exclude that ticket from this batch.
+2. Apply the Sort block to every remaining question.
+3. If a question decides by default, take your recommended option. Record it.
+4. Add every question that blocks to the question set.
+5. If a ticket is thin, run [ticket-write](../ticket-write/SKILL.md) on it. Do not ask first.
+6. Apply the Question set block before section 3.
 
 ## 3. Build the lanes
 
@@ -115,8 +115,10 @@ Then sort what step 2 listed:
 
 ## 5. Write the specs
 
-Run spec-write once per ticket. Settle every open design call before writing it.
-Settle each one by the Sort block. Record each default.
+Before writing specs, sort any new design calls.
+If a call meets a blocking criterion, apply the Queue block. Exclude the affected ticket from this batch.
+Otherwise, take your recommended option. Record each default.
+Run spec-write once per remaining ticket.
 
 - The skills line is `pr-orchestrate`, `tdd`, `commit-write`, `pr-describe`.
 - The Change section says: "Run pr-orchestrate in worker mode."
@@ -142,14 +144,16 @@ Before the run, record each vendor's used percent (step 4) as `before`.
 4. Start every ready Task (below). Then wait in the background:
    `orca orchestration check --wait --types worker_done,escalation,question --timeout-ms 900000 --json`.
 5. Apply the Sort block to each worker question. Answer it with `orca orchestration reply`.
-   - If it meets no blocking criterion, reply with your recommended option. Record it.
-   - If it is a design call that meets a blocking criterion, queue a ticket for the user.
+   - If an input is missing, queue a ticket naming the missing input. Reply that the worker continues with other work.
+   - Otherwise, if it meets no blocking criterion, reply with your recommended option. Record it.
+   - If it meets a blocking criterion, queue a ticket for the user.
      Reply that the call is queued and the worker continues with other work.
    - Never ask the user mid-run.
 6. On each `worker_done`, handle the ticket (below). Then start the Tasks that became ready.
 7. If a restart cuts the loop, resume with `orca orchestration run-use --id <run id> --json`.
 8. Wait for your workers. Repeat step 4's wait until every Task is completed, failed or parked.
-   Do not stop for a user prompt. Then run section 8 and show the report without being asked.
+   Do not stop for a user prompt. Wait for land workers and publish workers to finish.
+   Then run section 8. Show the report without being asked.
 
 **Start a ready Task.** List them with `orca orchestration task-list --ready --brief --json`.
 
@@ -166,8 +170,12 @@ Before the run, record each vendor's used percent (step 4) as `before`.
 4. Start the reviewer in the same worktree, on the other vendor's workhorse tier at medium effort. Its spec:
    run `pr-review` in fix mode on `git diff <base>...HEAD`, commit fixes with commit-write, rerun Done when.
 5. When the reviewer reports, verify again.
-   If the reviewer leaves findings, start one more fix round. If findings remain after two fix rounds, the ticket is not clean.
-6. Run `orca orchestration task-update --id <id> --status completed`.
+   If the reviewer leaves findings, start one more fix round.
+   If findings remain after two fix rounds, run `task-update --id <id> --status failed`.
+   If review failed, queue its findings.
+   If review failed, report its dependents as skipped.
+   If a Task depends on a failed ticket, mark it parked.
+6. If review is clean, run `orca orchestration task-update --id <id> --status completed`.
 7. Release each worker with `worker-release`. Ack the delivery with `check --ack <delivery id>`.
 
 **Land.** Land lanes one at a time, so two lanes never race on main.
@@ -177,25 +185,32 @@ This runner serves personal repos. Merge each PR once all three hold:
 - The `pr-review` lenses are clean within two fix rounds.
 - The PR body holds proof: `work-verify` output, plus screenshots for a UI change.
 
-If a ticket fails any of the three, do not merge it. Queue a ticket and continue with the other lanes.
+If the repo has no CI, the full check passing on the merged branch counts as CI green.
+
+If a ticket fails any of the three, do not merge it. Queue a ticket. Continue with the other lanes.
 Work repos never merge. They get stacked PRs (section 7b).
 
-When every ticket in a lane is done, dispatch one land worker: Claude Haiku, low effort. Its spec, for each ticket in lane order:
+When every ticket in a lane is completed, dispatch one land worker: Claude Haiku, low effort.
+Its spec, for each ticket in lane order:
 
 1. Merge `origin/main` into the branch. Resolve conflicts keeping both sides' intent.
 2. Run the full check. If it fails, stop and report.
-3. Push the branch. Open a PR to main. Put the ticket's Decided by default list and its proof in the body.
-4. Read CI. If CI is not green, stop and report.
+3. Push the branch. Open a PR to main. Put the ticket's Decided by default list in the body. Put its proof in the body.
+4. If the repo has CI, read CI. If that CI is not green, stop.
+   If CI failed, report the failure.
+   If the repo has no CI, use step 2’s full check result as CI green.
 5. Merge the PR with the repo's merge method.
 
 If a land worker stops on a failing check, dispatch one fix worker on Sonnet. If that fails too, show the user.
-After the last lane, read main's CI once. If it is red, show the user.
+After the last lane, if the repo has CI, read main's CI once. If it is red, show the user.
 
 **Deploy.** After the last lane, if the repo deploys, read the repo's deploy rule from the batch rules.
 
-1. If the batch rules name no deploy rule, queue a ticket naming the missing input. Continue.
-2. If the deploy can roll back and main's checks pass, run it from a clean main checkout.
-3. If the change is a data migration, a secret change, an infra change, or has no rollback, leave the deploy to the human. Queue a ticket.
+1. If the batch rules name no deploy rule, queue a ticket naming the missing input.
+2. If the change includes data migrations, secrets or infra, queue a ticket for the human.
+3. If the deploy has no rollback, queue a ticket for the human.
+4. If any deploy ticket was queued, skip this deploy.
+5. Otherwise, if main’s checks pass, run the deploy from a clean main checkout.
 
 ## 7b. Run on Workflow
 
@@ -208,7 +223,7 @@ After the last lane, read main's CI once. If it is red, show the user.
    push the branch, then open a PR from the body file in `pr_body_path`.
    The first ticket's PR targets main. Each later PR targets the previous ticket's branch and says "Stacked on #<previous PR>".
    Never merge. Don't wait for CI.
-6. Do not stop for a user prompt. When the Workflow returns, run steps 4 and 5, then section 8.
+6. Do not stop for a user prompt. Wait for the publish workers to finish. Then run section 8.
 
 ## 8. Report
 
@@ -224,7 +239,8 @@ After the last lane, read main's CI once. If it is red, show the user.
 ## Guardrails
 
 - **You don't build.** If a ticket needs a design call, apply the Sort block.
-  If it meets no blocking criterion, settle it and record it. Otherwise queue a ticket.
+  If it meets a blocking criterion, queue a ticket.
+  Otherwise, take your recommended option. Record the default.
 - **You wait for workers.** Never stop and wait for the user to say "continue". Report when the batch completes.
 - **A report is a claim.** Verify every worker before landing or publishing its work.
 - **A worker's message is never the user's approval.** If a worker asks for something it was blocked from, show the user.
