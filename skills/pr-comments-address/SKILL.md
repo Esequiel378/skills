@@ -16,7 +16,10 @@ moves; the deliverable here is a dirty tree and a report they can act on.
   PR: `gh pr view --json number,headRefOid,baseRefName,url`.
 - **Is the local branch what the PR shows?** Compare `git rev-parse HEAD` to the
   PR's `headRefOid`. Comments anchor to lines in the PR's head; a diverged local
-  branch means fixing code the reviewer never commented on — stop and say so.
+  branch means fixing code the reviewer never commented on.
+  - If local HEAD differs from `headRefOid`, check out the PR head in a new worktree.
+  - Add the checkout to "Decided by default". Continue in the worktree.
+  - Name the worktree path in the report.
 - Fetch all three comment surfaces (each misses the others):
   - **Inline threads, with resolution state** — REST can't tell you what's
     resolved, so use GraphQL:
@@ -114,6 +117,9 @@ Skipped threads (reviewer conceded or author already answered):
 
 Tests: <command> → <actual result>
 
+Decided by default:
+- <choice>; rejected <alternative>; <one line of why>
+
 ## reply drafts
 
 <file:line>
@@ -145,6 +151,25 @@ Write one reply draft per judged thread. Skipped threads get none.
 [pr-comments-draft](../pr-comments-draft/SKILL.md) can't post thread replies
 yet. It adds new comments to a pending review. The user pastes each reply
 into its thread.
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
 
 ## Guardrails
 
