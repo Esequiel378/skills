@@ -38,7 +38,7 @@ version. The templates here close each of those.
 ## Steps
 
 1. Read the repo. Name its forge, its language, how it builds, and what CI runs.
-2. Run `git tag --list 'v*'`. If tags exist that aren't `vX.Y.Z` or `vX.Y.Z-rc.N`, ask the user. The tool ignores them.
+2. Run `git tag --list 'v*'`. If tags exist that aren't `vX.Y.Z` or `vX.Y.Z-rc.N`, ignore them. The tool ignores them. List them in "Decided by default".
 3. If the repo has no `v*` tags, tell the user the first release is `v0.1.0` whatever the bump.
 4. Copy `template/tools/release/` into the repo as `tools/release/`. The tool needs Go 1.24 or later.
 5. If the repo has no root `go.mod`, give `tools/release/` its own: `module <repo>/tools/release` and `go 1.24`.
@@ -46,12 +46,14 @@ version. The templates here close each of those.
 7. In that case, point every `go-version-file` at `tools/release/go.mod`, with `cache: false`. Add `go -C tools/release test .` to the build job's checks.
 8. If the forge is GitHub, copy `release.github.yml` to `.github/workflows/release.yml`.
 9. If the forge is Forgejo, copy `release.forgejo.yml` to `.forgejo/workflows/release.yml`.
-10. If the forge is Forgejo, ask the user to confirm the server is v14 or later.
+10. If the forge is Forgejo, read the server version from `https://<host>/api/v1/version`. Add the version to "Decided by default".
+    If the request fails, add "Forgejo version unverified" to "Decided by default".
+    If the version is below 14, queue a ticket that names the upgrade to v14. Continue the remaining steps.
 11. If the default branch isn't `main`, rename `main` in the workflow and in the tool's comments.
 12. Replace each `# PROJECT:` step in the build job with the project's real commands.
 13. Make the checks the ones CI already runs. If the project has no CI, run its test command and any linter it already configures.
 14. If the build needs another toolchain, add its setup action. On Forgejo, pin a tag that `https://data.forgejo.org/actions/<name>` has.
-15. Build every platform the project ships into `dist/`. If the project ships nothing yet, ask the user which platforms.
+15. Build every platform the project ships into `dist/`. If the project ships nothing yet, build `linux/amd64`, `linux/arm64`, `darwin/arm64` and `windows/amd64`. Add the set to "Decided by default".
 16. Name each per-platform file `<app>_<version>_<os>_<arch>`, with `.exe` on Windows. Name a platform-independent file `<app>_<version>.<ext>`. For Go, build with `-trimpath -ldflags "-s -w"` and `CGO_ENABLED=0` unless it needs cgo.
 17. Stamp the version into each binary. If the program has no version variable, add one that defaults to `dev`.
 18. Make the program print `<app> <version>` for `--version`. `<app>` is the package name; `<version>` keeps its `v`.
@@ -77,6 +79,25 @@ version. The templates here close each of those.
 Cross-compile when the toolchain allows it. If tests need that platform and no
 runner has it, the release can't run them. Say so in the README and in the
 decision record. Don't let the gap pass silently.
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
 
 ## Common mistakes
 
