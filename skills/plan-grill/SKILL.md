@@ -3,10 +3,34 @@ name: plan-grill
 description: Use when the user wants to stress-test a plan or design, asks to be grilled, says "grill me", or needs decisions interrogated branch-by-branch before implementation.
 ---
 
-Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
+Stress-test the plan. Walk down each branch of the design tree. Resolve dependencies between decisions one at a time. For each question, form a recommended answer.
 
-Ask the questions one at a time.
+If the user explicitly asks to be grilled ("grill me"), ask every question interactively, one at a time. Give your recommended answer with each question.
 
-If a question can be answered by exploring the codebase, explore the codebase instead.
+Otherwise, run in sort mode. Follow the steps below.
+
+1. If a question can be answered by exploring the codebase, explore the codebase instead of asking.
+2. Apply the Sort block to each remaining question.
+
+   > Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+   > If it spends money, block. If it touches secrets or credentials, block.
+   > If it is a taste call on something users see, block. Otherwise decide by default.
+
+3. Take your recommended answer for each question that does not block. Do not ask the user.
+4. Apply the Record block to each default.
+
+   > Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+   > Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+5. Apply the Queue block when a blocking criterion appears mid-run or an input is missing.
+
+   > If a blocking criterion appears mid-run, queue it instead of blocking.
+   > If no default exists because an input is missing, queue a ticket naming the missing input.
+   > Continue with other work.
+
+6. Apply the Question set block to every question that blocks.
+
+   > At planning time, collect every must-ask question. If the question set is nonempty, send it as one numbered message.
+   > If the question set is nonempty, block until the user answers.
 
 Run domain-modeling alongside the grill. When a domain term or a hard-to-reverse decision resolves, capture it as that skill directs.
