@@ -47,7 +47,7 @@ version. The templates here close each of those.
 8. If the forge is GitHub, copy `release.github.yml` to `.github/workflows/release.yml`.
 9. If the forge is Forgejo, copy `release.forgejo.yml` to `.forgejo/workflows/release.yml`.
 10. If the forge is Forgejo, read the server version from `https://<host>/api/v1/version`. Add the version to "Decided by default".
-    If the request fails, add "Forgejo version unverified" to "Decided by default".
+    If the request fails, queue a ticket naming the missing Forgejo version. Continue with other scaffold steps.
     If the version is below 14, queue a ticket that names the upgrade to v14. Continue the remaining steps.
 11. If the default branch isn't `main`, rename `main` in the workflow and in the tool's comments.
 12. Replace each `# PROJECT:` step in the build job with the project's real commands.
