@@ -57,17 +57,38 @@ End the report with a **Top recommendation** section: which candidate you'd tack
 
 See [HTML-REPORT.md](HTML-REPORT.md) for the full HTML scaffold, diagram patterns, and styling guidance.
 
-Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
+Do NOT propose interfaces yet. After the file is written, mark your recommended candidate in the report. Queue one ticket per candidate. Show the report. Continue with other work.
+
+The choice of candidate sets scope. Do not ask the user which candidate to explore.
 
 ### 3. Grilling loop
 
-Once the user picks a candidate, call the Skill tool with "plan-grill" to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+Once a candidate is picked, run "plan-grill". Cover constraints, dependencies, the deepened module, its seam, and surviving tests.
 
 Side effects happen inline as decisions crystallize; call the Skill tool with "domain-modeling" to keep the domain model current as you go:
 
 - **Naming a deepened module after a concept not in `CONTEXT.md`?** Add the term to `CONTEXT.md`. Create the file lazily if it doesn't exist.
 - **Sharpening a fuzzy term during the conversation?** Update `CONTEXT.md` right there.
-- **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
+- **User rejects the candidate with a load-bearing reason?** Write an ADR so future architecture reviews don't re-suggest it. Add it to "Decided by default". If the reason is ephemeral or self-evident, skip the ADR.
 - **Want to explore alternative interfaces for the deepened module?** Call the Skill tool with "codebase-design" and use its design-it-twice parallel sub-agent pattern.
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
 
 Adapted from [`improve-codebase-architecture`](https://github.com/mattpocock/skills/blob/main/skills/engineering/improve-codebase-architecture/SKILL.md) by Matt Pocock (MIT).

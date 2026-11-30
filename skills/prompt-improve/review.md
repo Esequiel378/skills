@@ -16,7 +16,7 @@ This is the "get better over time" loop — run it whenever you see fit.
    - Re-improve 1–2 of the raw prompts with the *current* `SKILL.md` and
      compare — has it drifted, improved, or regressed?
 
-3. Propose **one** concrete, targeted edit to `SKILL.md` that fixes the most
+3. Choose **one** concrete, targeted edit to `SKILL.md` that fixes the most
    common weakness you found — a small change to Steps or Guardrails, not a
    rewrite.
 

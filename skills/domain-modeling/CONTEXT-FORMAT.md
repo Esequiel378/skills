@@ -66,4 +66,4 @@ Infer which structure applies:
 - If neither exists, create a root `CONTEXT.md` when the first term resolves.
 
 When multiple contexts exist, infer which one the current topic belongs to. If
-unclear, ask.
+unclear, use the root context. Add the choice to "Decided by default".

@@ -27,13 +27,13 @@ review because they want it attacked. Everything below follows from that.
 
 ## 0. Gather inputs
 
-- If the user gave no doc, ask for the path, URL, or pasted text. Block.
+- If the user gave no doc, queue a ticket naming the missing doc. Continue with other work.
 - Read the whole doc before forming any finding.
 - Read every linked doc you can reach.
 - If you cannot open a link, list it under "Left out" in the report.
 - If the doc names code, schemas, or configs in a repo you can read, read them.
 - Find what the author asks of reviewers: approval, direction, or detail.
-- If the doc does not say, ask the user. Continue as if the ask is approval.
+- If the doc does not name its ask, assume approval. Add the assumption to "Decided by default".
 - If the doc already has review comments, read them.
 
 ## 1. Restate the doc
@@ -290,9 +290,13 @@ Not for posting
 
 ### Left out
 - <dropped finding or unreachable link>: <reason>
+
+### Decided by default
+- <choice>; rejected <alternative>; <one line of why>
 ```
 
 - Omit a severity heading that has no findings.
+- Omit "Decided by default" when it has no entries.
 - If the doc is a file in a pull request, head each comment with the file path
   and line instead. Then pr-comments-draft can load the comments.
 - If no finding survived step 3, say so in the summary and approve.
@@ -311,3 +315,24 @@ comments are 22 (sycophantic tone), 24 (hedging), 27 (name the mechanism or the
 number), and 29 (active voice).
 
 Then show the report.
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Never post records through this skill. Include records in the report for the user to publish.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.

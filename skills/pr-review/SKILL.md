@@ -257,8 +257,31 @@ these", and then:
 - Fix, keep tests green (re-run the suite — not "should still pass").
 - Re-run the lenses on the updated diff.
 - Repeat until nothing material comes back.
-- **Thrash guard:** if a finding survives two fix attempts, stop and surface it.
-  Oscillating on a judgment call is the user's decision to make, not yours.
+- **Thrash guard:** if a finding survives two fix attempts, apply the Sort
+  block to it. If no blocking criterion applies, take your recommended option.
+  Apply the Record block. Exit the loop.
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Preserve all ship gates and guardrails below.
+If publishing records is forbidden, include them in the local report for the user to publish.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
 
 ## Guardrails
 

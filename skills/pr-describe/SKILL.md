@@ -81,8 +81,10 @@ fires on merge whether or not the ticket is actually done. Link sibling PRs as
 
 - Read `git diff main...HEAD` and `git log main..HEAD`.
 - Read the ticket and the branch name.
-- If the why is still not recoverable, ask the user one question. Do not
-  fabricate a plausible reason.
+- If the why is not recoverable, write the body without it.
+- Add a `TODO:` block that names the missing why.
+- Add the gap to "Decided by default".
+- Never fabricate a plausible reason.
 
 ## Unslop the draft
 
@@ -106,6 +108,25 @@ Report only real gaps:
 6. AI tells that [unslop](../unslop/SKILL.md) flags. Cite the rule number.
 
 A short body is not a finding. Most bodies here are short on purpose.
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
 
 ## Guardrails
 
