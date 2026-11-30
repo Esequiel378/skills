@@ -136,6 +136,28 @@ Run [work-verify](../work-verify/SKILL.md) before stage 4.
 Read its output before you commit.
 Keep the output for the PR body.
 
+### Before 4. Novedad — user-facing changes
+
+If the repo has no `novedades/README.md`, skip this step.
+
+If the diff touches neither `web/src/` nor `mobile/` outside test files, skip this step.
+
+Read `novedades/README.md`. It defines the Novedad format and the voice rules. Do not restate them.
+
+If the change is visible to a user, write `novedades/<slug>.md` in that format.
+
+If the change is visible on the web, write `web/e2e/showcase/<slug>.spec.ts`.
+Read an existing spec under `web/e2e/showcase/` first, and copy its structure.
+Put 2–4 `shot()` calls in the spec.
+Set `showcase:` in the Novedad to the spec's path.
+
+If the change is visible only on mobile, write no spec. Leave `showcase:` out.
+
+If nothing is visible to a user, write no Novedad and no spec.
+Put `Novedad: ninguna — <reason>` in the PR body.
+
+Run the spec if the repo can run it. Include its result in the PR body.
+
 ### 4. PR — commit, describe, attach evidence
 
 Run [commit-write](../commit-write/SKILL.md) for the commit messages and the PR
@@ -145,9 +167,10 @@ If the repo is not owned, keep the PR body file outside the repo.
 
 Then run [pr-describe](../pr-describe/SKILL.md) for the PR body.
 
-The PR body holds three things:
+The PR body holds:
 - The work-verify output.
 - If the change touches UI, screenshots.
+- If the Novedad step ran, the `Novedad: ninguna — <reason>` line when it applies.
 - The "Decided by default" list, written per Record.
 
 Honor the repo's git attribution rules — no self-attribution in commits, PR
