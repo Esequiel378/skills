@@ -324,6 +324,8 @@ Apply the Sort block to every open decision.
 > If it spends money, block. If it touches secrets or credentials, block.
 > If it is a taste call on something users see, block. Otherwise decide by default.
 
+Never post records through this skill. Include records in the report for the user to publish.
+
 Apply the Record block to each default.
 
 > Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
