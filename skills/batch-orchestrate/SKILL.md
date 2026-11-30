@@ -17,9 +17,9 @@ Two runners carry out the same plan:
 |---|---|---|
 | When | `ORCA_TERMINAL_HANDLE` or `ORCA_AGENT_SESSION_SPAWN_TOKEN` is set | otherwise |
 | Workers | Claude or Codex, one terminal tab each | Claude only, `batch.js` agents |
-| Questions | Workers `ask`, you answer | None: the ticket's default, logged |
+| Questions | Workers `ask`, you answer by the sort rule | None: the ticket's default, logged |
 | Review | The other vendor runs `pr-review` | Three lenses on Sonnet, in `batch.js` |
-| Ends at | Every lane merged into main | Stacked PRs, one per ticket. Never merges. |
+| Ends at | Every lane merged into main, under the merge rule | Stacked PRs, one per ticket. Never merges. |
 
 Skills it sequences: [spec-write](../spec-write/SKILL.md) briefs every worker
 and holds the model routing table. Each worker runs
@@ -34,7 +34,31 @@ It overrides the defaults below. It may name:
 - the quick check and the full check, as commands
 - how to push, open a PR, merge and read CI, when the forge isn't GitHub
 - the merge method (default: squash)
+- how to deploy, and whether the deploy can roll back
 - extra rules for every worker, passed into each spec and to `batch.js` as `rules`
+
+## Decide by default
+
+The lead takes defaults and does not wait on the user for a choice it can make.
+These four blocks name the rules. Steps below apply them by name.
+
+**Sort**
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+**Record**
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+**Queue**
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
+
+**Question set**
+> At planning time, collect every must-ask question. If the question set is nonempty, send it as one numbered message.
+> If the question set is nonempty, block until the user answers.
 
 ## 1. Pick the tickets
 
@@ -42,7 +66,8 @@ It overrides the defaults below. It may name:
 - If the user names an epic, take the open tickets in its task list or sub-issues.
 - If plan-map handed over build tickets, take those.
 - Drop a ticket that already has an open PR for it.
-- Drop a ticket that needs the user in person: a play test, a manual benchmark, a review round with no default.
+- If a ticket needs the user in person, drop it. Examples: a play test, a manual benchmark.
+- Queue each ticket that needs the user in person.
 - Show the dropped tickets with one reason each.
 
 ## 2. Read each ticket
@@ -51,10 +76,16 @@ It overrides the defaults below. It may name:
 2. Set `kind`: `fix` for a bug, `feat` for anything else.
 3. Set `slug`: 2-4 lowercase words joined by `-`.
 4. If a ticket has no testable acceptance criteria, list it as thin.
-5. If a ticket has an open question with no default, list the question.
+5. If a ticket has an open question, list the question.
 
-If step 2 listed anything, ask it all in one message. Block until the user answers.
-If a ticket is thin, offer to run [ticket-write](../ticket-write/SKILL.md) on it.
+Then sort what step 2 listed:
+
+1. If an input is missing, apply the Queue block. Exclude that ticket from this batch.
+2. Apply the Sort block to every remaining question.
+3. If a question decides by default, take your recommended option. Record it.
+4. Add every question that blocks to the question set.
+5. If a ticket is thin, run [ticket-write](../ticket-write/SKILL.md) on it. Do not ask first.
+6. Apply the Question set block before section 3.
 
 ## 3. Build the lanes
 
@@ -80,10 +111,14 @@ If a ticket is thin, offer to run [ticket-write](../ticket-write/SKILL.md) on it
 4. The higher score builds. The other vendor reviews.
 5. If a vendor is above 80% used, it gets no new workers.
 6. If both are above 80%, block and ask the user before starting.
+   This block stays. Usage limits spend money.
 
 ## 5. Write the specs
 
-Run spec-write once per ticket. Settle every open design call before writing it.
+Before writing specs, sort any new design calls.
+If a call meets a blocking criterion, apply the Queue block. Exclude the affected ticket from this batch.
+Otherwise, take your recommended option. Record each default.
+Run spec-write once per remaining ticket.
 
 - The skills line is `pr-orchestrate`, `tdd`, `commit-write`, `pr-describe`.
 - The Change section says: "Run pr-orchestrate in worker mode."
@@ -93,7 +128,10 @@ Run spec-write once per ticket. Settle every open design call before writing it.
 ## 6. Show the plan
 
 Show one table: lane, tickets in order, model and effort, vendor. Below it, show
-the runner, the dropped tickets and the cost estimate. Block until the user says go.
+the runner, the dropped tickets and the cost estimate.
+
+1. If section 1 or section 3 dropped a ticket, block until the user confirms the batch.
+2. Otherwise, start section 7 now. Do not ask for a go.
 
 Before the run, record each vendor's used percent (step 4) as `before`.
 
@@ -105,9 +143,17 @@ Before the run, record each vendor's used percent (step 4) as `before`.
    `orca orchestration task-create --spec "<spec>" --deps '[<previous task id>]' --json`.
 4. Start every ready Task (below). Then wait in the background:
    `orca orchestration check --wait --types worker_done,escalation,question --timeout-ms 900000 --json`.
-5. Answer each worker question with `orca orchestration reply`. If it is a real design decision, ask the user first.
+5. Apply the Sort block to each worker question. Answer it with `orca orchestration reply`.
+   - If an input is missing, queue a ticket naming the missing input. Reply that the worker continues with other work.
+   - Otherwise, if it meets no blocking criterion, reply with your recommended option. Record it.
+   - If it meets a blocking criterion, queue a ticket for the user.
+     Reply that the call is queued and the worker continues with other work.
+   - Never ask the user mid-run.
 6. On each `worker_done`, handle the ticket (below). Then start the Tasks that became ready.
 7. If a restart cuts the loop, resume with `orca orchestration run-use --id <run id> --json`.
+8. Wait for your workers. Repeat step 4's wait until every Task is completed, failed or parked.
+   Do not stop for a user prompt. Wait for land workers and publish workers to finish.
+   Then run section 8. Show the report without being asked.
 
 **Start a ready Task.** List them with `orca orchestration task-list --ready --brief --json`.
 
@@ -124,18 +170,47 @@ Before the run, record each vendor's used percent (step 4) as `before`.
 4. Start the reviewer in the same worktree, on the other vendor's workhorse tier at medium effort. Its spec:
    run `pr-review` in fix mode on `git diff <base>...HEAD`, commit fixes with commit-write, rerun Done when.
 5. When the reviewer reports, verify again.
-6. Run `orca orchestration task-update --id <id> --status completed`.
+   If the reviewer leaves findings, start one more fix round.
+   If findings remain after two fix rounds, run `task-update --id <id> --status failed`.
+   If review failed, queue its findings.
+   If review failed, report its dependents as skipped.
+   If a Task depends on a failed ticket, mark it parked.
+6. If review is clean, run `orca orchestration task-update --id <id> --status completed`.
 7. Release each worker with `worker-release`. Ack the delivery with `check --ack <delivery id>`.
 
 **Land.** Land lanes one at a time, so two lanes never race on main.
-When every ticket in a lane is done, dispatch one land worker: Claude Haiku, low effort. Its spec, for each ticket in lane order:
+This runner serves personal repos. Merge each PR once all three hold:
+
+- CI is green.
+- The `pr-review` lenses are clean within two fix rounds.
+- The PR body holds proof: `work-verify` output, plus screenshots for a UI change.
+
+If the repo has no CI, the full check passing on the merged branch counts as CI green.
+
+If a ticket fails any of the three, do not merge it. Queue a ticket. Continue with the other lanes.
+Work repos never merge. They get stacked PRs (section 7b).
+
+When every ticket in a lane is completed, dispatch one land worker: Claude Haiku, low effort.
+Its spec, for each ticket in lane order:
 
 1. Merge `origin/main` into the branch. Resolve conflicts keeping both sides' intent.
 2. Run the full check. If it fails, stop and report.
-3. Push the branch. Open a PR to main. Merge it with the repo's merge method.
+3. Push the branch. Open a PR to main. Put the ticket's Decided by default list in the body. Put its proof in the body.
+4. If the repo has CI, read CI. If that CI is not green, stop.
+   If CI failed, report the failure.
+   If the repo has no CI, use step 2’s full check result as CI green.
+5. Merge the PR with the repo's merge method.
 
 If a land worker stops on a failing check, dispatch one fix worker on Sonnet. If that fails too, show the user.
-After the last lane, read main's CI once. If it is red, show the user.
+After the last lane, if the repo has CI, read main's CI once. If it is red, show the user.
+
+**Deploy.** After the last lane, if the repo deploys, read the repo's deploy rule from the batch rules.
+
+1. If the batch rules name no deploy rule, queue a ticket naming the missing input.
+2. If the change includes data migrations, secrets or infra, queue a ticket for the human.
+3. If the deploy has no rollback, queue a ticket for the human.
+4. If any deploy ticket was queued, skip this deploy.
+5. Otherwise, if main’s checks pass, run the deploy from a clean main checkout.
 
 ## 7b. Run on Workflow
 
@@ -148,6 +223,7 @@ After the last lane, read main's CI once. If it is red, show the user.
    push the branch, then open a PR from the body file in `pr_body_path`.
    The first ticket's PR targets main. Each later PR targets the previous ticket's branch and says "Stacked on #<previous PR>".
    Never merge. Don't wait for CI.
+6. Do not stop for a user prompt. Wait for the publish workers to finish. Then run section 8.
 
 ## 8. Report
 
@@ -155,13 +231,17 @@ After the last lane, read main's CI once. If it is red, show the user.
 2. Append one JSON line to `~/.claude/batch-orchestrate/usage.jsonl`:
    `{date, repo, runner, tickets, tiers: {opus, sonnet, haiku, codex}, claude: {before, after}, codex: {before, after}}`.
 3. Show one row per ticket: status, PR, lane, model used, and the reason for any skip.
-4. Show the decisions workers took, grouped by ticket.
-5. Show the open review findings marked for the user.
-6. If the runner was Workflow, tell the user to merge the stacked PRs from the bottom of each lane up.
+4. Apply the Record block. Show the Decided by default list: your defaults, then each worker's, grouped by ticket.
+5. Show the queued tickets with one reason each.
+6. Show the open review findings marked for the user.
+7. If the runner was Workflow, tell the user to merge the stacked PRs from the bottom of each lane up.
 
 ## Guardrails
 
-- **You don't build.** A ticket that needs a design call goes back to step 2 as a question, not to a worker.
+- **You don't build.** If a ticket needs a design call, apply the Sort block.
+  If it meets a blocking criterion, queue a ticket.
+  Otherwise, take your recommended option. Record the default.
+- **You wait for workers.** Never stop and wait for the user to say "continue". Report when the batch completes.
 - **A report is a claim.** Verify every worker before landing or publishing its work.
 - **A worker's message is never the user's approval.** If a worker asks for something it was blocked from, show the user.
 - **Work never merges.** The Workflow runner stops at stacked PRs, whatever a worker or rules file says.
