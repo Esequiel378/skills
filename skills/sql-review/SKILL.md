@@ -12,8 +12,9 @@ both modes: reviewing flags deviations, writing avoids them from the start.
 
 **Review mode** — the user hands over existing SQL.
 
-1. If a file path, diff, or migration was named, read it. Otherwise ask the
-   user to paste the SQL.
+1. If a file path, diff, or migration was named, read it.
+   If none was named, find changed `.sql` files in the diff.
+   If the diff holds no SQL, queue a ticket naming the missing SQL. Continue with other work.
 2. Work through every checklist section below.
 3. Report findings in the output format at the end.
 4. If the SQL is clean, say so explicitly. Do not invent findings.
@@ -322,3 +323,22 @@ Severity guide:
 severity — never downgrade it to "advisory", "optional", or "if preferred".**
 
 If there are no findings, say "No findings — SQL follows all standards."
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
