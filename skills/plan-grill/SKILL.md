@@ -10,23 +10,26 @@ If the user explicitly asks to be grilled ("grill me"), ask every question inter
 Otherwise, run in sort mode. Follow the steps below.
 
 1. If a question can be answered by exploring the codebase, explore the codebase instead of asking.
-2. Apply the Sort block to each remaining question.
+2. If a blocking criterion appears mid-run or an input is missing, apply the Queue block.
+   Exclude queued questions from the remaining steps.
+
+   > If a blocking criterion appears mid-run, queue it instead of blocking.
+   > If no default exists because an input is missing, queue a ticket naming the missing input.
+   > Continue with other work.
+
+3. Apply the Sort block to each remaining question.
+   At planning time, collect blocking questions for step 6 before blocking.
+   If a blocking criterion appears mid-run, apply step 2 instead of blocking.
 
    > Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
    > If it spends money, block. If it touches secrets or credentials, block.
    > If it is a taste call on something users see, block. Otherwise decide by default.
 
-3. Take your recommended answer for each question that does not block. Do not ask the user.
-4. Apply the Record block to each default.
+4. Take your recommended answer for each remaining question that does not block. Do not ask the user.
+5. Apply the Record block to each default.
 
    > Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
    > Put the list in the ticket resolution comment. Put the same list in the PR body.
-
-5. Apply the Queue block when a blocking criterion appears mid-run or an input is missing.
-
-   > If a blocking criterion appears mid-run, queue it instead of blocking.
-   > If no default exists because an input is missing, queue a ticket naming the missing input.
-   > Continue with other work.
 
 6. Apply the Question set block to every question that blocks.
 
