@@ -99,11 +99,31 @@ Check it against this list, and report only what fails:
 
 A title that merely reads awkwardly is not a finding. Say so and move on.
 
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
+
 ## Guardrails
 
 - **Never invent a ticket ID.** If no ticket is named, omit it and say you did.
 - **Never invent the why.** Recover it from the diff, the branch name, or the
-  ticket. If it is still not recoverable, ask the user one question.
+  ticket. If it is not recoverable, write the subject only. Add the omission to
+  "Decided by default".
 - **Do not restate the diff.** A subject listing every file is a changelog.
 - **Do not add attribution trailers.** No `Co-authored-by` for the agent, no
   generated-by footers. Follow the repo's git attribution rules.
