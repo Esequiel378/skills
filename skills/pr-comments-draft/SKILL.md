@@ -19,8 +19,8 @@ That press is theirs. This skill never makes it.
 - If a finding was listed as left out, leave it out.
 - If the chat holds only a pr-review agent report, rewrite each finding in the
   pr-review comment-drafts voice first.
-- If the chat holds no review of a PR, stop. Tell the user to run pr-review
-  first.
+- If the chat holds no review of a PR, run pr-review on the current branch's PR.
+  Then continue.
 
 Each draft needs a path, a line, and a body. The review-body summary is
 optional.
@@ -29,9 +29,9 @@ optional.
 
 - If the chat names the PR, use it. Otherwise use the current branch's PR.
 - Run `gh pr view <n> --json number,headRefOid,url`.
-- If the head SHA moved since the review, block. Say what changed with
-  `git log <old>..<new> --oneline`. Ask whether to re-verify the findings
-  first.
+- If the head SHA moved since the review, show what changed with
+  `git log <old>..<new> --oneline`.
+- Re-verify every finding against the new head. Continue.
 
 ## 2. Map every draft to a diff line
 
@@ -93,7 +93,27 @@ with the rest.
 - List each comment added, as `path` line N.
 - List each comment moved into the review body, and why.
 - List each comment GitHub rejected, with its draft text.
+- List each default, under "Decided by default".
 - Remind the user that nothing is visible to others until they submit.
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
 
 ## Guardrails
 
@@ -101,4 +121,4 @@ with the rest.
   `/reviews/<id>/events` endpoint or the `submitPullRequestReview` mutation.
 - **Never delete** a pending review or a comment the user already had in it.
 - **Never invent a comment.** Every body comes from the chat. If a draft is
-  ambiguous, ask.
+  ambiguous, take the most likely reading. Add it to "Decided by default".
