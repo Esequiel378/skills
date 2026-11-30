@@ -48,18 +48,32 @@ When exploring the codebase, use the project's domain glossary, so that test nam
 
 Before writing any code:
 
-If in worker mode, or if the ticket's acceptance criteria are settled, skip every item that confirms with the user or asks for approval. Take the interface and the behaviors from the criteria.
+Take the interface and the behaviors from the ticket's acceptance criteria.
 
-- [ ] Confirm with user what interface changes are needed
-- [ ] Confirm with user which behaviors to test (prioritize)
+If the ticket has no criteria, derive the interface and the behaviors using these blocks.
+
+For every open decision or missing input, apply these blocks:
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
+
+> At planning time, collect every must-ask question. If the question set is nonempty, send it as one numbered message.
+> If the question set is nonempty, block until the user answers.
+
+- [ ] Record the planned interface changes
+- [ ] Record the behaviors to test, in priority order (behaviors, not implementation steps)
 - [ ] Identify opportunities for [deep modules](../codebase-design/SKILL.md) (small interface, deep implementation)
 - [ ] Design interfaces for [testability](../codebase-design/SKILL.md)
-- [ ] List the behaviors to test (not implementation steps)
-- [ ] Get user approval on the plan
 
-Otherwise, ask: "What should the public interface look like? Which behaviors are most important to test?"
-
-**You can't test everything.** Confirm with the user exactly which behaviors matter most. Focus testing effort on critical paths and complex logic, not every possible edge case.
+**You can't test everything.** Rank the behaviors by criticality. Focus testing effort on critical paths and complex logic, not every possible edge case.
 
 ### 2. Tracer Bullet
 

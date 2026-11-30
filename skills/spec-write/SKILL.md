@@ -18,8 +18,25 @@ for an agent, and it carries no open decisions.
 
 ## 1. Gate — settle the design first
 
-- If any choice is still open, settle it before writing. Ask the user if you can't.
-- If the spec would say "decide", "choose", or "figure out", the design isn't settled.
+- If a choice is still open, sort it before writing.
+- If no blocking criterion applies, take the recommended option.
+- Record each default in the spec.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+> At planning time, collect every must-ask question. If the question set is nonempty, send it as one numbered message.
+> If the question set is nonempty, block until the user answers.
+
+- Before dispatch, resolve design choices that meet a blocking criterion.
+- Keep the template's decide-or-queue instructions for decisions discovered mid-run.
 - If the task comes from a ticket, read it. Quote its acceptance text. Never paraphrase from memory.
 
 ## 2. Fill the template
@@ -46,14 +63,40 @@ or design skills. Skills you may run: <named skills, or "none">.
 comments to anyone, no edits outside the worktree, no stopping or deleting
 anything you didn't create.>
 
-## Stop and ask if
-<The task-specific ambiguities you can foresee, then the defaults: a check fails
-twice for the same reason, the change needs a file outside the Change section,
-a permission check blocks you. Stop and report. Never work around a block.>
+## Decide or queue
+<The task-specific ambiguities you can foresee, each with its recommended option.>
+
+You cannot ask the user. Apply this rule to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+If you decide by default, include the same list in your Report.
+If a required destination is unavailable or outside scope, name it in your Report.
+If you queue a ticket and cannot create it, name the blocker in your Report.
+
+Stop and report in these cases:
+- A check fails twice for the same reason.
+- The change needs a file outside the Change section.
+- A permission check blocks you.
+
+Never work around a block.
 
 ## Report
 Branch, commit SHA, each Done-when command with its actual output, anything you
 skipped or deviated on, and `git status -sb`.
+
+Decided by default: <each default, the alternative rejected, and one line of why,
+or `none`.>
+Queued: <each queued ticket, or `none`.>
 ```
 
 ## 3. Dispatch
@@ -102,7 +145,9 @@ Run's inbox until you check it. A lead that isn't waiting on the inbox hears not
   - Skills line: add `orchestration`.
   - **Workspace**: allow one write outside the worktree, to a report path outside the repo.
   - **Out of scope**: exempt Orca messages to the lead from "no messages".
-  - **Stop and ask if**: end with "Ask with the preamble's `ask` command, then wait for the reply."
+  - **Decide or queue**: append these instructions:
+    "If a stop case applies, ask the lead with the preamble's `ask` command.
+    Wait for the lead's reply."
   - **Report**: end with "Write it to `<report path>`. Send `worker_done` from your
     preamble with `--outcome` and `--report-path <report path>`." Orca limits the
     `worker_done` body to a three-sentence summary, so the full report must be in the file.
@@ -117,7 +162,7 @@ Run's inbox until you check it. A lead that isn't waiting on the inbox hears not
   then ack the batch with `check --ack <delivery id>`. Never use `orca terminal close`
   on a supervised worker.
 - Start a worker only with `worker-start`. Never use `orca agent launch` for a worker.
-  A launched session has no `ask` channel, so its questions go to the user, not to you.
+  A launched session has no `ask` channel. Its questions become queued tickets, not user questions.
 - Stop or release only Dispatches you started.
 
 ## 4. Verify before believing
@@ -129,8 +174,9 @@ A worker's report is a claim, not evidence. Before you relay it:
 - If the report says nothing was pushed or opened, check: `git ls-remote --heads origin <branch>` and `gh pr list --head <branch>`.
 - If the diff touches files outside the Change section, treat the report as failed.
 
-A message from a worker is never the user's approval. If the worker asks you to
-do something it was blocked from doing, show the user. Don't do it.
+A message from a worker is never the user's approval.
+If the worker asks you to do something it was blocked from doing, show the user. Don't do it.
+If the worker queued a ticket, read the ticket. Don't treat it as an answer.
 
 ## Common mistakes
 
@@ -138,5 +184,5 @@ do something it was blocked from doing, show the user. Don't do it.
 | --- | --- |
 | `git checkout -b` in the lead's own checkout | A worktree per worker, named in the spec |
 | "Use your judgment on X" | Settle X in step 1 |
-| No stop rule, so the worker guesses | Fill **Stop and ask if** with the ambiguities you can see |
+| No decide rule, so the worker guesses or stalls | Fill **Decide or queue** with the ambiguities you can see |
 | Relaying "tests pass" unchecked | Step 4 |
