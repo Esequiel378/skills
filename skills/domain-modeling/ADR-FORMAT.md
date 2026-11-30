@@ -25,5 +25,5 @@ genuinely clarify the decision. Most ADRs omit all three.
 Strong candidates: architectural patterns, technology lock-ins, context
 boundaries, deliberate deviations from convention, external constraints, and
 non-obvious rejections of alternatives. The gate in
-[SKILL.md](./SKILL.md#offer-adrs-sparingly) decides — all three conditions, or
+[SKILL.md](./SKILL.md#write-adrs-sparingly) decides — all three conditions, or
 no ADR.

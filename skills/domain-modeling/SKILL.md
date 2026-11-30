@@ -49,15 +49,17 @@ resolves. If no `docs/adr/` exists, create it when the first ADR is needed.
 
 ### Challenge against the glossary
 
-If the user's term conflicts with `CONTEXT.md`, name the conflict immediately.
-"Your glossary defines 'cancellation' as X, but you seem to mean Y. Which is
-it?"
+If a term conflicts with `CONTEXT.md`, use the glossary meaning. Add the
+conflict to "Decided by default". Example: the glossary defines "cancellation"
+as X, the user seems to mean Y. Use X.
 
 ### Sharpen fuzzy language
 
-If a term is vague or overloaded, propose one precise canonical term. "You're
-saying 'account': do you mean the Customer or the User? Those are different
-things."
+If a term is overloaded, pick one precise canonical term. Write it to
+`CONTEXT.md`. Add the rejected term to "Decided by default". Example: "account"
+means the Customer or the User. Pick Customer.
+
+If the term appears in copy users see, apply the Sort block. It is a taste call.
 
 ### Discuss concrete scenarios
 
@@ -68,8 +70,9 @@ boundaries between concepts.
 ### Cross-reference with code
 
 When the user states how something works, check whether the code agrees. If
-the code disagrees, show the contradiction. "Your code cancels entire Orders,
-but you just said partial cancellation is possible. Which is right?"
+the code disagrees, show the contradiction. Example: the code cancels entire
+Orders, the user said partial cancellation is possible. Apply the Sort block
+to which one is right.
 
 ### Update CONTEXT.md inline
 
@@ -79,9 +82,9 @@ Read [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md) for the format.
 Keep `CONTEXT.md` free of implementation details. It is a glossary — not a
 spec, a scratch pad, or a home for implementation decisions.
 
-### Offer ADRs sparingly
+### Write ADRs sparingly
 
-If all three conditions hold, offer to create an ADR:
+If all three conditions hold, write the ADR and add it to "Decided by default":
 
 1. **Hard to reverse** — the cost of changing your mind later is meaningful.
 2. **Surprising without context** — a future reader will wonder "why did they
@@ -91,3 +94,22 @@ If all three conditions hold, offer to create an ADR:
 
 If any condition is missing, skip the ADR. Read
 [ADR-FORMAT.md](./ADR-FORMAT.md) for the format.
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
