@@ -26,7 +26,8 @@ Apply this block before stage 0. It overrides every stage and called skill.
 > Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
 > If the repo is not owned, apply these restrictions:
 > Never merge. Never deploy.
-> Block on the user's approval before each push, PR, comment and ticket.
+> Block on the user's approval before each PR, comment and ticket.
+> An approved PR covers the push of its branch. Never push without an approved PR.
 > Block on the user's approval before each remote label or branch creation.
 > Block on the user's approval before each remote ticket or PR update.
 > Keep maps, queued tickets and "Decided by default" lists in local files outside the repo.
@@ -157,10 +158,8 @@ title, or body.
 
 If the repo is not owned, do not push.
 Show the user the PR title, the PR body and the `gh pr create` command.
-Block on the user's approval for this push.
-After approval, push the branch.
 Block on the user's approval for this PR.
-After approval, open a stacked PR.
+After approval, push the branch. Then open a stacked PR.
 Show the user the PR link. Skip the remaining merge and deploy steps. Never merge it.
 
 

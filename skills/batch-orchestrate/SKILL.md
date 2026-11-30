@@ -46,7 +46,8 @@ Apply this block before section 1. It overrides repo batch rules, every step bel
 > Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
 > If the repo is not owned, apply these restrictions:
 > Never merge. Never deploy.
-> Block on the user's approval before each push, PR, comment and ticket.
+> Block on the user's approval before each PR, comment and ticket.
+> An approved PR covers the push of its branch. Never push without an approved PR.
 > Block on the user's approval before each remote label or branch creation.
 > Block on the user's approval before each remote ticket or PR update.
 > Keep maps, queued tickets and "Decided by default" lists in local files outside the repo.
@@ -54,10 +55,8 @@ Apply this block before section 1. It overrides repo batch rules, every step bel
 
 If the repo is not owned, both runners end at verified local branches.
 Show one row per ticket: branch, PR title and PR body file.
-Before each push, block on the user's approval for that push.
-After approval, push that branch.
 Before each PR, block on the user's approval for that PR.
-After approval, open that stacked PR.
+After approval, push its branch. Then open that stacked PR.
 Never merge them.
 Pass these restrictions to each worker and publish subagent.
 Keep PR body files outside the repo.
