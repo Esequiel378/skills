@@ -16,6 +16,23 @@ Chains: [ticket-write](../ticket-write/SKILL.md) →
 [pr-review](../pr-review/SKILL.md) → [work-verify](../work-verify/SKILL.md) →
 [commit-write](../commit-write/SKILL.md) → [pr-describe](../pr-describe/SKILL.md).
 
+## Ownership
+
+Apply this block before stage 0. It overrides every stage and called skill.
+
+
+> Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
+> If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
+> Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
+> If the repo is not owned, apply these restrictions:
+> Never merge. Never deploy.
+> Block on the user's approval before each push, PR, comment and ticket.
+> Block on the user's approval before each remote label or branch creation.
+> Block on the user's approval before each remote ticket or PR update.
+> Keep maps, queued tickets and "Decided by default" lists in local files outside the repo.
+> For Jira or Linear projects, apply the same restrictions.
+
+
 ## The one rule: no blind starts
 
 **The workflow cannot begin while a must-ask question is open.** Before you write
@@ -55,7 +72,8 @@ The input must resolve to a ticket that follows the
 [ticket-write](../ticket-write/SKILL.md) structure (INVEST, testable acceptance
 criteria, real anchors).
 
-These blocks override ticket-write's approval pauses.
+In an owned repo, these blocks override ticket-write's approval pauses.
+The Ownership block always takes precedence.
 
 - **Ticket URL / existing ticket** → read it. If it is INVEST-complete with clear
   acceptance criteria, proceed. If it is thin (no criteria, vague scope), run
@@ -122,6 +140,8 @@ Keep the output for the PR body.
 Run [commit-write](../commit-write/SKILL.md) for the commit messages and the PR
 title. Commit the branch.
 
+If the repo is not owned, keep the PR body file outside the repo.
+
 Then run [pr-describe](../pr-describe/SKILL.md) for the PR body.
 
 The PR body holds three things:
@@ -134,20 +154,15 @@ title, or body.
 
 ### 5. Merge — outside worker mode
 
-Apply the Ownership block.
-
-> Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
-> If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
-> Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
-> In a repo that is not owned, never merge. Never deploy.
-> In a repo that is not owned, block on the user's approval before each push, PR, comment and ticket.
-> In a repo that is not owned, keep maps, queued tickets and "Decided by default" lists in local files.
 
 If the repo is not owned, do not push.
 Show the user the PR title, the PR body and the `gh pr create` command.
-Block until the user approves. Then push the branch. Then open a stacked PR.
+Block on the user's approval for this push.
+After approval, push the branch.
+Block on the user's approval for this PR.
+After approval, open a stacked PR.
 Show the user the PR link. Skip the remaining merge and deploy steps. Never merge it.
-Post no comment on the PR or the ticket without the user's approval.
+
 
 If the repo is owned, push the branch. Then open the PR.
 
@@ -218,7 +233,7 @@ review, not a cleanup pass.
   Otherwise decide by default.
 - **Don't gold-plate the loop.** Clean means no *material* findings, not zero
   nitpicks. Ship when it's right, not when it's exhaustively polished.
-- **A repo that is not owned never merges.** Block on the user's approval before each push, PR, comment and ticket there.
+- **A repo that is not owned never merges.** Apply the Ownership block before each remote action.
   If the repo is owned and stage 5 evidence passes, merge the PR.
 - **Deploy only what rolls back.** Data migrations, secret or infra changes, and
   anything without a rollback wait for the user.

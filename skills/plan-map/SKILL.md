@@ -19,16 +19,24 @@ Every map and ticket is an issue, so it has a **name**: its title. Refer to it b
 
 ## The map
 
-In an owned repo, the map is a single GitHub issue labelled `plan-map:map`. Its tickets are child issues of the map.
+In an owned repo, the map is a single GitHub ticket labelled `plan-map:map`.
+Its tickets are child tickets of the map.
 In a repo that is not owned, the map is a set of local files. See [Local maps](#local-maps).
 
 **Ownership**
+
+Apply this block before either invocation mode. It overrides every step and called skill.
+
 > Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
 > If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
 > Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
-> In a repo that is not owned, never merge. Never deploy.
-> In a repo that is not owned, block on the user's approval before each push, PR, comment and ticket.
-> In a repo that is not owned, keep maps, queued tickets and "Decided by default" lists in local files.
+> If the repo is not owned, apply these restrictions:
+> Never merge. Never deploy.
+> Block on the user's approval before each push, PR, comment and ticket.
+> Block on the user's approval before each remote label or branch creation.
+> Block on the user's approval before each remote ticket or PR update.
+> Keep maps, queued tickets and "Decided by default" lists in local files outside the repo.
+> For Jira or Linear projects, apply the same restrictions.
 
 The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail. A decision lives in exactly one place, its ticket, so the map never restates it, only gists it and links.
 
@@ -178,15 +186,16 @@ The user invokes with a map, by URL or number. A ticket is optional. Without one
 12. If the decision invalidates other parts of the map, update or delete those tickets.
 13. If the frontier still holds a ticket you did not queue, return to step 2. If no frontier ticket remains, show any unresolved tickets. If unresolved tickets remain, stop. If the map has no open tickets and its destination is filed build tickets, apply the next two lines.
     - If tickets were dropped or usage limits are short, ask whether to start `/batch-orchestrate <build ticket refs>`. Show the command.
-    - If the repo is not owned, show the build ticket drafts. Block on the user's approval before filing them.
+    - If the repo is not owned, show the build ticket drafts. Before filing each build ticket, block on the user's approval for that ticket.
     - Otherwise start `/batch-orchestrate <build ticket refs>`.
 
 The user may run unblocked tickets in parallel. Expect other sessions to edit the tracker concurrently.
 
 ## Local maps
 
-If the repo is not owned, apply this section in place of [GitHub operations](#github-operations).
-Create no issue, no label and no comment.
+If the repo is not owned, apply this section to both invocation modes.
+Replace every remote map operation with its local file equivalent, including Record and Queue.
+Create no remote map ticket. Create no remote label. Post no remote comment.
 
 - **Location**: `~/.claude/plan-map/<repo name>/<map slug>/`. Never write map files inside the repo.
 - **Map**: `map.md` holds the map body.
@@ -197,7 +206,7 @@ Create no issue, no label and no comment.
 - **Resolve**: append the answer under `## Answer` in the ticket file. Then set `status: closed`.
 - **Queue**: write a queued ticket as a ticket file with `type: queued`. Show the queued tickets when the session ends.
 - **Research findings**: write them to `research/<name>.md` in the map directory. Create no branch.
-- **Build tickets**: draft each one as `build/<nn>-<slug>.md`. Show the drafts. Block on the user's approval before filing any of them.
+- **Build tickets**: draft each one as `build/<nn>-<slug>.md`. Show the drafts. Before filing each build ticket, block on the user's approval for that ticket.
 - Refer to a map or ticket by its title and file path.
 
 ## GitHub operations

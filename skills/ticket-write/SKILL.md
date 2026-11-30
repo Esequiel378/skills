@@ -43,6 +43,22 @@ working, even if the rest never happens?"* If no, it's a horizontal layer — re
 Ordering: earliest slice should be the thinnest end-to-end path (a walking skeleton);
 later slices widen it. Feature-flag the incomplete UI rather than holding the PR.
 
+## Ownership
+
+Apply this block before the Process. It overrides every step and called skill.
+
+> Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
+> If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
+> Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
+> If the repo is not owned, apply these restrictions:
+> Never merge. Never deploy.
+> Block on the user's approval before each push, PR, comment and ticket.
+> Block on the user's approval before each remote label or branch creation.
+> Block on the user's approval before each remote ticket or PR update.
+> Keep maps, queued tickets and "Decided by default" lists in local files outside the repo.
+> For Jira or Linear projects, apply the same restrictions.
+
+
 ## Process
 
 1. **Read the ask.** Take everything the user gave. Don't ask for what you can infer.
@@ -84,17 +100,7 @@ later slices widen it. Feature-flag the incomplete UI rather than holding the PR
 5. **Draft** in the template below. If you have seen the team's existing tickets,
    match their house wording (headings, label conventions). Otherwise use this one.
 
-6. **Infer the tracker.** Apply the Ownership block first.
-
-   > Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
-   > If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
-   > Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
-   > In a repo that is not owned, never merge. Never deploy.
-   > In a repo that is not owned, block on the user's approval before each push, PR, comment and ticket.
-   > In a repo that is not owned, keep maps, queued tickets and "Decided by default" lists in local files.
-
-   A Jira or Linear project is never owned.
-   If the repo or tracker is not owned, show the draft. Block until the user approves it. Create it only after approval.
+6. **Infer the tracker.**
    Run `git remote get-url origin`.
    If the host is `github.com`, use that GitHub repository.
    If the host is a Forgejo host, use that repository through `fj`.
@@ -106,6 +112,8 @@ later slices widen it. Feature-flag the incomplete UI rather than holding the PR
    If required access or data is missing, queue a ticket naming the missing input. Show the draft text.
    If creation is blocked by missing inputs, continue other work.
    Add the inferred tracker choice to "Decided by default" before creation.
+   If the repo or tracker is not owned, show each final ticket draft.
+   Before creating each ticket there, block on the user's approval for that ticket.
    If the tracker, project, access, and required data are available, create the ticket with the recorded defaults.
    If creation succeeds, show the ticket's link.
 

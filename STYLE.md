@@ -111,9 +111,13 @@ Do not reword them per skill.
 > Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
 > If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
 > Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
-> In a repo that is not owned, never merge. Never deploy.
-> In a repo that is not owned, block on the user's approval before each push, PR, comment and ticket.
-> In a repo that is not owned, keep maps, queued tickets and "Decided by default" lists in local files.
+> If the repo is not owned, apply these restrictions:
+> Never merge. Never deploy.
+> Block on the user's approval before each push, PR, comment and ticket.
+> Block on the user's approval before each remote label or branch creation.
+> Block on the user's approval before each remote ticket or PR update.
+> Keep maps, queued tickets and "Decided by default" lists in local files outside the repo.
+> For Jira or Linear projects, apply the same restrictions.
 
 The Ownership block overrides the other four. A skill that pushes, opens a PR, comments,
 creates a ticket, merges or deploys copies it.

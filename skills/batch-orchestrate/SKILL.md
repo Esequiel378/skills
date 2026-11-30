@@ -39,19 +39,30 @@ It overrides the defaults below. It may name:
 
 ## Ownership
 
-Apply this block before section 1. It overrides every step below.
+Apply this block before section 1. It overrides repo batch rules, every step below and called skills.
 
 > Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
 > If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
 > Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
-> In a repo that is not owned, never merge. Never deploy.
-> In a repo that is not owned, block on the user's approval before each push, PR, comment and ticket.
-> In a repo that is not owned, keep maps, queued tickets and "Decided by default" lists in local files.
+> If the repo is not owned, apply these restrictions:
+> Never merge. Never deploy.
+> Block on the user's approval before each push, PR, comment and ticket.
+> Block on the user's approval before each remote label or branch creation.
+> Block on the user's approval before each remote ticket or PR update.
+> Keep maps, queued tickets and "Decided by default" lists in local files outside the repo.
+> For Jira or Linear projects, apply the same restrictions.
 
 If the repo is not owned, both runners end at verified local branches.
-Show one row per ticket: branch, PR title and PR body file. Block until the user approves.
-After approval, push the branches. Then open stacked PRs. Never merge them.
-If the repo is not owned, write queued tickets to `~/.claude/batch-orchestrate/queued/<repo name>.md`. Create no ticket.
+Show one row per ticket: branch, PR title and PR body file.
+Before each push, block on the user's approval for that push.
+After approval, push that branch.
+Before each PR, block on the user's approval for that PR.
+After approval, open that stacked PR.
+Never merge them.
+Pass these restrictions to each worker and publish subagent.
+Keep PR body files outside the repo.
+If the repo is not owned, write queued tickets to `~/.claude/batch-orchestrate/queued/<repo name>.md`.
+Create no remote queued ticket there.
 
 ## Decide by default
 
@@ -236,7 +247,8 @@ After the last lane, if the repo has CI, read main's CI once. If it is red, show
 2. Call `Workflow` with `scriptPath` set to `batch.js` in this skill's directory, and those args.
 3. Tell the user `/workflows` shows progress. Don't poll it.
 4. When it returns, verify each ready ticket (spec-write step 4). Read its diff. Rerun its Done when in its worktree.
-5. If the repo is not owned, apply the Ownership section before this step. Block until the user approves.
+5. If the repo is not owned, apply the Ownership section before dispatching publishers.
+   Pass each approved action to its publisher. Require another approval for any additional remote action. Block until the user approves.
    Dispatch one publish subagent per lane: Haiku, low effort. Its spec, for each ticket in lane order:
    push the branch, then open a PR from the body file in `pr_body_path`.
    The first ticket's PR targets main. Each later PR targets the previous ticket's branch and says "Stacked on #<previous PR>".
