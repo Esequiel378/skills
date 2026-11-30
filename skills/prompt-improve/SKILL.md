@@ -54,8 +54,9 @@ Take a raw, ugly prompt, rewrite it into a sharp one **in the context of this pr
 
 - If the raw prompt is already clear, say so and run it as-is (still log it).
 - If grounding reveals the prompt rests on a wrong assumption (file doesn't
-  exist, feature already present), state the correction. Execute the corrected
-  prompt. Add the correction to "Decided by default". A better prompt isn't a
+  exist, feature already present), state the correction. If a required input is missing, queue a ticket naming it. Continue with other work.
+  Otherwise apply the Sort block before executing a corrected prompt.
+  If no blocking criterion applies, execute the corrected prompt. Add the correction to "Decided by default". A better prompt isn't a
   wrong one made fluent.
 - Never invent file paths or APIs in the rewrite. Anchors must be ones you
   verified in step 2.
