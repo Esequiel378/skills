@@ -1,6 +1,6 @@
 ---
 name: ticket-write
-description: Use when the user wants to turn a rough idea into a great ticket — triggers on "/ticket-write", "write a story for", "help me write this ticket", "make this ticket better", "split this into stories", or any half-formed task headed for Jira/Linear/GitHub Issues. Drafts in the team's house format, slices big asks into independently-shippable vertical slices, then offers to create the ticket in whatever tracker is connected.
+description: Use when the user wants to turn a rough idea into a great ticket — triggers on "/ticket-write", "write a story for", "help me write this ticket", "make this ticket better", "split this into stories", or any half-formed task headed for Jira/Linear/GitHub Issues. Drafts in the team's house format, slices big asks into independently-shippable vertical slices, then creates the ticket in the inferred tracker.
 ---
 
 # Write a Ticket
@@ -49,7 +49,7 @@ later slices widen it. Feature-flag the incomplete UI rather than holding the PR
 
 2. **Find anchors (if a repo is present).** Inside the relevant codebase, grep and
    read for the real files, endpoints, and keys the ticket touches. Name them in the
-   draft. Outside it, leave a clearly-marked `TODO(anchor)`. Do not ask. **Never guess a path or API** — a wrong anchor is worse than none.
+   draft. Outside it, leave a clearly-marked `TODO(anchor)`. If repository input is missing, queue a ticket naming it. **Never guess a path or API** — a wrong anchor is worse than none.
    If institutional context (prior PRs, decisions, related tickets) would sharpen the
    ticket, and a research tool or MCP is connected, dispatch it in parallel.
 
@@ -78,19 +78,25 @@ later slices widen it. Feature-flag the incomplete UI rather than holding the PR
    > Continue with other work.
 
 4. **Decide: one ticket or a slice set?** Apply the vertical-slicing test above.
-   If you split, draft every slice in full. Put the ordered slice list, with one line of rationale each, at the top of the first ticket.
+   If you split, draft every slice in full. Put the ordered slice list at the top of the first ticket. Give each slice one line of rationale.
    Do not wait for approval of the slice list.
 
 5. **Draft** in the template below. If you have seen the team's existing tickets,
    match their house wording (headings, label conventions). Otherwise use this one.
 
-6. **Create it.** Read `git remote get-url origin`.
-   If the host is `github.com`, create a GitHub issue. If the host is a Forgejo host, create it with `fj`.
-   If there is no remote, use the one connected tracker MCP tool (Atlassian / Jira, Linear, or GitHub).
-   If several trackers are possible, use the first match in that order. Do not ask.
-   If no tracker can be inferred, show the draft text and stop.
-   Show the link of the created ticket.
-   Add the tracker choice to "Decided by default".
+6. **Infer the tracker.** Run `git remote get-url origin`.
+   If the host is `github.com`, use that GitHub repository.
+   If the host is a Forgejo host, use that repository through `fj`.
+   If the remote identifies no supported tracker, use a connected tracker MCP tool.
+   If several trackers are possible, prefer Atlassian / Jira, then Linear, then GitHub. Do not ask about the tracker.
+   If no tracker can be inferred, hand over the draft text instead of creating a ticket.
+   If using a connected tracker tool, infer the project from its context.
+   If the project cannot be inferred, queue a ticket naming the missing project input. Show the draft text.
+   If required access or data is missing, queue a ticket naming the missing input. Show the draft text.
+   If creation is blocked by missing inputs, continue other work.
+   Add the inferred tracker choice to "Decided by default" before creation.
+   If the tracker, project, access, and required data are available, create the ticket with the recorded defaults.
+   If creation succeeds, show the ticket's link.
 
 ## Template
 
@@ -133,8 +139,9 @@ Title: <e.g. "Migrate avatar reads off the v1 endpoint">
 
 ## Guardrails
 
-- If you cannot write acceptance criteria, the ticket is under-specified. Draft them from the ask.
-  List each assumption under "Decided by default". If no default exists, queue a ticket naming the missing input.
+- If acceptance criteria require assumptions, sort those decisions using step 3.
+  If acceptance criteria need missing input with no default, queue a ticket naming the missing input.
+  Continue with other work.
   Do not paper over the gap with vague bullets.
 - Don't gold-plate. The smallest ticket that's INVEST-complete beats an exhaustive one.
 - If the ticket is really an epic (many slices, weeks of work), say so and propose
