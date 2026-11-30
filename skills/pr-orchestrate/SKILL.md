@@ -7,13 +7,31 @@ description: Use when the user wants to take a ticket all the way to a review-re
 
 One command from a ticket to a PR the user can review. This skill doesn't do the
 work itself — it *sequences* the repo's other skills into a gated pipeline. The
-end state is a described PR with its evidence attached. In a personal repo the PR
-merges once the evidence exists. In a work repo the PR waits on the user.
+end state is a described PR with its evidence attached. In an owned repo the PR
+merges once the evidence exists. In a repo that is not owned, nothing is pushed
+or opened without the user's approval.
 
 Chains: [ticket-write](../ticket-write/SKILL.md) →
 [bug-diagnose](../bug-diagnose/SKILL.md) → [tdd](../tdd/SKILL.md) →
 [pr-review](../pr-review/SKILL.md) → [work-verify](../work-verify/SKILL.md) →
 [commit-write](../commit-write/SKILL.md) → [pr-describe](../pr-describe/SKILL.md).
+
+## Ownership
+
+Apply this block before stage 0. It overrides every stage and called skill.
+
+
+> Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
+> If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
+> Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
+> If the repo is not owned, apply these restrictions:
+> Never merge. Never deploy.
+> Block on the user's approval before each push, PR, comment and ticket.
+> Block on the user's approval before each remote label or branch creation.
+> Block on the user's approval before each remote ticket or PR update.
+> Keep maps, queued tickets and "Decided by default" lists in local files outside the repo.
+> For Jira or Linear projects, apply the same restrictions.
+
 
 ## The one rule: no blind starts
 
@@ -54,7 +72,8 @@ The input must resolve to a ticket that follows the
 [ticket-write](../ticket-write/SKILL.md) structure (INVEST, testable acceptance
 criteria, real anchors).
 
-These blocks override ticket-write's approval pauses.
+In an owned repo, these blocks override ticket-write's approval pauses.
+The Ownership block always takes precedence.
 
 - **Ticket URL / existing ticket** → read it. If it is INVEST-complete with clear
   acceptance criteria, proceed. If it is thin (no criteria, vague scope), run
@@ -121,6 +140,8 @@ Keep the output for the PR body.
 Run [commit-write](../commit-write/SKILL.md) for the commit messages and the PR
 title. Commit the branch.
 
+If the repo is not owned, keep the PR body file outside the repo.
+
 Then run [pr-describe](../pr-describe/SKILL.md) for the PR body.
 
 The PR body holds three things:
@@ -133,16 +154,19 @@ title, or body.
 
 ### 5. Merge — outside worker mode
 
-Check which kind of repo this is. If you cannot tell, treat it as a work repo.
 
-If the repo is a work repo, push the branch.
-For a work repo, open a stacked PR.
-For a work repo, show the user the PR link.
-For a work repo, skip the remaining merge and deploy steps. Never merge it.
+If the repo is not owned, do not push.
+Show the user the PR title, the PR body and the `gh pr create` command.
+Block on the user's approval for this push.
+After approval, push the branch.
+Block on the user's approval for this PR.
+After approval, open a stacked PR.
+Show the user the PR link. Skip the remaining merge and deploy steps. Never merge it.
 
-If the repo is personal, push the branch. Then open the PR.
 
-For a personal repo, merge the PR once all three hold:
+If the repo is owned, push the branch. Then open the PR.
+
+For an owned repo, merge the PR once all three hold:
 - CI is green.
 - The pr-review lenses are clean within two fix rounds.
 - The PR body holds the stage 4 evidence.
@@ -197,8 +221,8 @@ These overrides replace the stages above:
 ## End state
 
 A committed branch and a PR whose body holds its evidence, with the reviews already
-run and their findings resolved. In a personal repo the PR is merged. In a work
-repo the PR is open and stacked. Either way the user's review is the *first human*
+run and their findings resolved. In an owned repo the PR is merged. In a repo that
+is not owned, the PR waits on the user's approval to open. Either way the user's review is the *first human*
 review, not a cleanup pass.
 
 ## Guardrails
@@ -209,7 +233,7 @@ review, not a cleanup pass.
   Otherwise decide by default.
 - **Don't gold-plate the loop.** Clean means no *material* findings, not zero
   nitpicks. Ship when it's right, not when it's exhaustively polished.
-- **Work repos never merge.** Push stacked PRs there.
-  If the repo is personal and stage 5 evidence passes, merge the PR.
+- **A repo that is not owned never merges.** Apply the Ownership block before each remote action.
+  If the repo is owned and stage 5 evidence passes, merge the PR.
 - **Deploy only what rolls back.** Data migrations, secret or infra changes, and
   anything without a rollback wait for the user.
