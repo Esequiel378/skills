@@ -13,7 +13,7 @@ When exploring the codebase, read `CONTEXT.md` (if it exists) to get a clear men
 
 This skill has you show commands, outputs and captured artifacts. **Redact every secret first**: write `<REDACTED>` in its place. Build loops against env vars, so the credential stays in the environment rather than in what you show. Captured artifacts carry auth headers: quote only the lines that carry the signal.
 
-If the redacted output is not enough to diagnose the bug, say so and ask the user.
+If the redacted output is not enough to diagnose the bug, queue a ticket that names the missing data. Continue with other work.
 
 ## Phase 1: Build a feedback loop
 
@@ -32,7 +32,7 @@ Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give
 7. **Property / fuzz loop.** If the bug is "sometimes wrong output", run 1000 random inputs and look for the failure mode.
 8. **Bisection harness.** If the bug appeared between two known states (commit, dataset, version), automate "boot at state X, check, repeat" so you can `git bisect run` it.
 9. **Differential loop.** Run the same input through old-version vs new-version (or two configs) and diff outputs.
-10. **HITL bash script.** Last resort. If a human must click, drive _them_ with `scripts/hitl-loop.template.sh` so the loop is still structured. Captured output feeds back to you.
+10. **HITL bash script.** Last resort. If a human must click, write the script from `scripts/hitl-loop.template.sh` so the loop is still structured. Queue a ticket that holds the script. Continue with other work.
 
 Build the right feedback loop, and the bug is 90% fixed.
 
@@ -52,7 +52,9 @@ The goal is not a clean repro but a **higher reproduction rate**. Loop the trigg
 
 ### When you genuinely cannot build a loop
 
-Stop and say so explicitly. List what you tried. Ask the user for: (a) access to whatever environment reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) permission to add temporary production instrumentation. Do **not** proceed to hypothesise without a loop.
+Queue a ticket. Name the missing input: (a) access to whatever environment reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) permission to add temporary production instrumentation. List what you tried. Continue with other work. Do **not** proceed to hypothesise without a loop.
+
+Permission (c) touches production. It blocks. Do not add the instrumentation until the user grants it.
 
 ### Completion criterion: a tight loop that goes red
 
@@ -95,7 +97,7 @@ Each hypothesis must be **falsifiable**: state the prediction it makes.
 
 If you cannot state the prediction, the hypothesis is a vibe: discard or sharpen it.
 
-**Show the ranked list to the user before testing.** They often have domain knowledge that re-ranks instantly ("we just deployed a change to #3"), or know hypotheses they've already ruled out. Cheap checkpoint, big time saver. Don't block on it; proceed with your ranking if the user is AFK.
+**Show the ranked list to the user before testing.** They often have domain knowledge that re-ranks instantly ("we just deployed a change to #3"), or know hypotheses they've already ruled out. Cheap checkpoint, big time saver. Don't block on it; proceed with your ranking.
 
 ## Phase 4: Instrument
 
@@ -136,3 +138,22 @@ Required before declaring done:
 - [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
