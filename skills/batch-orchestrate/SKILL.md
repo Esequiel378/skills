@@ -248,7 +248,8 @@ After the last lane, if the repo has CI, read main's CI once. If it is red, show
 3. Tell the user `/workflows` shows progress. Don't poll it.
 4. When it returns, verify each ready ticket (spec-write step 4). Read its diff. Rerun its Done when in its worktree.
 5. If the repo is not owned, apply the Ownership section before dispatching publishers.
-   Pass each approved action to its publisher. Require another approval for any additional remote action. Block until the user approves.
+   If the repo is not owned, pass each approved action to its publisher.
+   If the repo is not owned, require another approval for any additional remote action.
    Dispatch one publish subagent per lane: Haiku, low effort. Its spec, for each ticket in lane order:
    push the branch, then open a PR from the body file in `pr_body_path`.
    The first ticket's PR targets main. Each later PR targets the previous ticket's branch and says "Stacked on #<previous PR>".
