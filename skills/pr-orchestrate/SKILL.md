@@ -18,8 +18,8 @@ Chains: [ticket-write](../ticket-write/SKILL.md) →
 ## The one rule: no blind starts
 
 **The workflow cannot begin while a must-ask question is open.** Before you write
-implementation code, sort every open decision. Take the recommended option where
-no blocking criterion applies, and record it. Ask the rest as one question set.
+implementation code, sort every open decision. If no blocking criterion applies, take the recommended option.
+Record it. Ask the rest as one question set.
 Guessing on a blocking criterion is what makes the same prompt yield different
 results each time — this skill exists to kill that variance. A wrong assumption
 made fluent is still wrong.
@@ -54,11 +54,13 @@ The input must resolve to a ticket that follows the
 [ticket-write](../ticket-write/SKILL.md) structure (INVEST, testable acceptance
 criteria, real anchors).
 
+These blocks override ticket-write's approval pauses.
+
 - **Ticket URL / existing ticket** → read it. If it is INVEST-complete with clear
   acceptance criteria, proceed. If it is thin (no criteria, vague scope), run
-  **ticket-write** to repair it. Update the ticket with the repair. Record each
+  **ticket-write** to repair it under the blocks above. Update the ticket with the repair. Record each
   default the repair took. Continue.
-- **Just an idea, no ticket** → run **ticket-write** to draft one on defaults.
+- **Just an idea, no ticket** → run **ticket-write** to draft one under the blocks above.
   Create it in the repo's tracker. Record each default. Continue.
 
 Then collect the open questions:
@@ -68,8 +70,9 @@ Then collect the open questions:
   one first. If the environment supports worktrees, create one for the ticket's
   work to keep it off the current workspace. Otherwise create a plain fresh branch.
 
-Apply Sort to every unknown and every missing anchor. Send the must-ask items as
-one question set. Queue any item with no default because an input is missing.
+If an input is missing and no default exists, queue a ticket naming the missing input.
+Apply Sort to the remaining open decisions.
+Apply Question set to the must-ask items.
 
 Do not start stage 1 until the ticket is INVEST-complete. If the question set is
 nonempty, do not start stage 1 until the user answers it.
@@ -104,8 +107,8 @@ the acceptance criteria. If a finding contradicts the ticket, queue a ticket for
 it. Keep the ticket as written. Continue.
 
 Exit this stage when pr-review reports nothing material. If a finding survives
-two fix attempts, apply Sort to it. Decide by default, or queue it if a blocking
-criterion applies. Then exit the stage.
+two fix attempts, apply Queue to any blocking criterion.
+Otherwise decide by default. Then exit the stage.
 
 ### Before 4. Verify — work-verify
 
@@ -122,7 +125,7 @@ Then run [pr-describe](../pr-describe/SKILL.md) for the PR body.
 
 The PR body holds three things:
 - The work-verify output.
-- Screenshots, if the change touches UI.
+- If the change touches UI, screenshots.
 - The "Decided by default" list, written per Record.
 
 Honor the repo's git attribution rules — no self-attribution in commits, PR
@@ -132,15 +135,19 @@ title, or body.
 
 Check which kind of repo this is. If you cannot tell, treat it as a work repo.
 
-If the repo is a work repo, push the branch as a stacked PR. Never merge it.
-Show the user the PR link.
+If the repo is a work repo, push the branch.
+For a work repo, open a stacked PR.
+For a work repo, show the user the PR link.
+For a work repo, skip the remaining merge and deploy steps. Never merge it.
 
 If the repo is personal, push the branch. Then open the PR.
 
-Merge the PR once all three hold:
+For a personal repo, merge the PR once all three hold:
 - CI is green.
 - The pr-review lenses are clean within two fix rounds.
 - The PR body holds the stage 4 evidence.
+
+If the repo has no CI, the repo's full check passing on the branch counts as CI green.
 
 Merge with the repo's usual method.
 If one of the three fails, leave the PR open. Show the user which one failed.
@@ -153,7 +160,10 @@ If the repo has no deploy, stop.
 If the change has a data migration, a secret or infra change, or no rollback,
 queue a ticket for the deploy. Name why it waits. Do not deploy it.
 
-Otherwise, check out a clean `main`. Run the deploy once the repo's checks pass.
+Otherwise, check out a clean `main`.
+Update it to include the merged PR.
+Run the repo's checks on that checkout.
+If those checks pass, run the deploy.
 Show the rollback command.
 
 ## Model routing
@@ -171,14 +181,17 @@ A lead runs this skill inside a worker, usually from
 These overrides replace the stages above:
 
 - **Stage 0:** the ticket is settled. Don't run ticket-write. Don't create a branch or worktree. The spec names them.
-- **Questions:** apply Sort. If a blocking criterion applies and the spec gives an `ask` command, ask there. Otherwise take the most conservative option.
+- **Questions:** apply Sort. If a blocking criterion applies, block.
+  If the spec provides an `ask` command, send blocking questions there.
+  If that command is absent, send the blocking question to the lead.
+  If no blocking criterion applies, decide by default.
 - **Queue:** don't create tickets. List each queued item in the report for the lead.
 - Record every choice the ticket didn't settle under "Decided by default" in the PR body.
 - **Stage 1:** if the ticket is a bug, still run bug-diagnose before tdd.
 - **Before stage 4:** still run work-verify.
 - **Stages 2-3:** if the spec says the caller reviews, skip them.
 - **Stage 4:** commit. Write the PR title and body to a file outside the repo. Never push. Never open a PR.
-- **Stages 5-6:** skip them. A worker never merges and never deploys.
+- **Stages 5-6:** skip them. Never merge. Never deploy.
 - Report as the spec's Report section says.
 
 ## End state
@@ -190,12 +203,13 @@ review, not a cleanup pass.
 
 ## Guardrails
 
-- **Decide or queue.** If in doubt, apply Sort. Decide by default, or add the
-  question to the question set. If no default exists, queue a ticket naming the
-  missing input.
+- **Decide or queue.** At planning time, apply Sort.
+  Apply Question set to must-ask items.
+  Mid-run, apply Queue to blocking criteria or missing inputs.
+  Otherwise decide by default.
 - **Don't gold-plate the loop.** Clean means no *material* findings, not zero
   nitpicks. Ship when it's right, not when it's exhaustively polished.
-- **Work repos never merge.** Push stacked PRs there. Merge only in a personal repo,
-  and only on the stage 5 evidence.
+- **Work repos never merge.** Push stacked PRs there.
+  If the repo is personal and stage 5 evidence passes, merge the PR.
 - **Deploy only what rolls back.** Data migrations, secret or infra changes, and
   anything without a rollback wait for the user.
