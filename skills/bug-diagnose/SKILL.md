@@ -52,7 +52,13 @@ The goal is not a clean repro but a **higher reproduction rate**. Loop the trigg
 
 ### When you genuinely cannot build a loop
 
-Queue a ticket. Name the missing input: (a) access to whatever environment reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) permission to add temporary production instrumentation. List what you tried. Continue with other work. Do **not** proceed to hypothesise without a loop.
+Queue a ticket naming the missing input:
+
+- (a) Access to the environment that reproduces it.
+- (b) A redacted artifact: HAR file, log dump, core dump, or timestamped screen recording.
+- (c) Permission to add temporary production instrumentation.
+
+ List what you tried. Continue with other work. Do **not** proceed to hypothesise without a loop.
 
 Permission (c) touches production. It blocks. Do not add the instrumentation until the user grants it.
 
