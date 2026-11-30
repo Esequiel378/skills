@@ -77,6 +77,7 @@ Not: *fire*, *drive through*, *chain*, *load* (for skills), *follow ... exactly*
 | **ticket** | The unit of tracked work, in any tracker |
 | **diff** | The change under review |
 | **finding** | One defect or objection a review produces |
+| **owned repo** | A repo on a Forgejo host, or a `github.com` repo whose owner is `Esequiel378` |
 | **question set** | Every must-ask question for a ticket, sent as one numbered message |
 
 A tracked work item is a **ticket** — never a *story*, *user story*, or *issue*.
@@ -105,3 +106,14 @@ Do not reword them per skill.
 **Question set**
 > At planning time, collect every must-ask question. If the question set is nonempty, send it as one numbered message.
 > If the question set is nonempty, block until the user answers.
+
+**Ownership**
+> Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
+> If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
+> Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
+> In a repo that is not owned, never merge. Never deploy.
+> In a repo that is not owned, block on the user's approval before each push, PR, comment and ticket.
+> In a repo that is not owned, keep maps, queued tickets and "Decided by default" lists in local files.
+
+The Ownership block overrides the other four. A skill that pushes, opens a PR, comments,
+creates a ticket, merges or deploys copies it.

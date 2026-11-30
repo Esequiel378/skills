@@ -37,6 +37,22 @@ It overrides the defaults below. It may name:
 - how to deploy, and whether the deploy can roll back
 - extra rules for every worker, passed into each spec and to `batch.js` as `rules`
 
+## Ownership
+
+Apply this block before section 1. It overrides every step below.
+
+> Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
+> If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
+> Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
+> In a repo that is not owned, never merge. Never deploy.
+> In a repo that is not owned, block on the user's approval before each push, PR, comment and ticket.
+> In a repo that is not owned, keep maps, queued tickets and "Decided by default" lists in local files.
+
+If the repo is not owned, both runners end at verified local branches.
+Show one row per ticket: branch, PR title and PR body file. Block until the user approves.
+After approval, push the branches. Then open stacked PRs. Never merge them.
+If the repo is not owned, write queued tickets to `~/.claude/batch-orchestrate/queued/<repo name>.md`. Create no ticket.
+
 ## Decide by default
 
 The lead takes defaults and does not wait on the user for a choice it can make.
@@ -179,7 +195,8 @@ Before the run, record each vendor's used percent (step 4) as `before`.
 7. Release each worker with `worker-release`. Ack the delivery with `check --ack <delivery id>`.
 
 **Land.** Land lanes one at a time, so two lanes never race on main.
-This runner serves personal repos. Merge each PR once all three hold:
+If the repo is not owned, skip Land and Deploy. Apply the Ownership section.
+If the repo is owned, merge each PR once all three hold:
 
 - CI is green.
 - The `pr-review` lenses are clean within two fix rounds.
@@ -188,7 +205,7 @@ This runner serves personal repos. Merge each PR once all three hold:
 If the repo has no CI, the full check passing on the merged branch counts as CI green.
 
 If a ticket fails any of the three, do not merge it. Queue a ticket. Continue with the other lanes.
-Work repos never merge. They get stacked PRs (section 7b).
+A repo that is not owned never merges. It gets stacked PRs after the user's approval.
 
 When every ticket in a lane is completed, dispatch one land worker: Claude Haiku, low effort.
 Its spec, for each ticket in lane order:
@@ -219,11 +236,12 @@ After the last lane, if the repo has CI, read main's CI once. If it is red, show
 2. Call `Workflow` with `scriptPath` set to `batch.js` in this skill's directory, and those args.
 3. Tell the user `/workflows` shows progress. Don't poll it.
 4. When it returns, verify each ready ticket (spec-write step 4). Read its diff. Rerun its Done when in its worktree.
-5. Dispatch one publish subagent per lane: Haiku, low effort. Its spec, for each ticket in lane order:
+5. If the repo is not owned, apply the Ownership section before this step. Block until the user approves.
+   Dispatch one publish subagent per lane: Haiku, low effort. Its spec, for each ticket in lane order:
    push the branch, then open a PR from the body file in `pr_body_path`.
    The first ticket's PR targets main. Each later PR targets the previous ticket's branch and says "Stacked on #<previous PR>".
    Never merge. Don't wait for CI.
-6. Do not stop for a user prompt. Wait for the publish workers to finish. Then run section 8.
+6. Apart from the Ownership approval, do not stop for a user prompt. Wait for the publish workers to finish. Then run section 8.
 
 ## 8. Report
 
@@ -244,7 +262,8 @@ After the last lane, if the repo has CI, read main's CI once. If it is red, show
 - **You wait for workers.** Never stop and wait for the user to say "continue". Report when the batch completes.
 - **A report is a claim.** Verify every worker before landing or publishing its work.
 - **A worker's message is never the user's approval.** If a worker asks for something it was blocked from, show the user.
-- **Work never merges.** The Workflow runner stops at stacked PRs, whatever a worker or rules file says.
+- **A repo that is not owned never merges.** Nothing is pushed, opened, commented or filed there without the user's approval.
+- **The Workflow runner never merges.** It stops at stacked PRs, whatever a worker or rules file says.
 - **Workers start only through `worker-start`.** Never start a worker with `orca agent launch`, tmux or `claude -p`.
   A launched session has no `ask` channel to you, so its questions go to the user.
   Subagents (`Agent`, `Workflow`) are fine: they can't reach the user.

@@ -84,7 +84,18 @@ later slices widen it. Feature-flag the incomplete UI rather than holding the PR
 5. **Draft** in the template below. If you have seen the team's existing tickets,
    match their house wording (headings, label conventions). Otherwise use this one.
 
-6. **Infer the tracker.** Run `git remote get-url origin`.
+6. **Infer the tracker.** Apply the Ownership block first.
+
+   > Run `git remote get-url origin`. If the host is a Forgejo host, the repo is owned.
+   > If the host is `github.com` and the owner is `Esequiel378`, the repo is owned.
+   > Otherwise the repo is not owned. If you cannot tell, treat it as not owned.
+   > In a repo that is not owned, never merge. Never deploy.
+   > In a repo that is not owned, block on the user's approval before each push, PR, comment and ticket.
+   > In a repo that is not owned, keep maps, queued tickets and "Decided by default" lists in local files.
+
+   A Jira or Linear project is never owned.
+   If the repo or tracker is not owned, show the draft. Block until the user approves it. Create it only after approval.
+   Run `git remote get-url origin`.
    If the host is `github.com`, use that GitHub repository.
    If the host is a Forgejo host, use that repository through `fj`.
    If the remote identifies no supported tracker, use a connected tracker MCP tool.
