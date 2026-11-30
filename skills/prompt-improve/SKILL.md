@@ -54,10 +54,30 @@ Take a raw, ugly prompt, rewrite it into a sharp one **in the context of this pr
 
 - If the raw prompt is already clear, say so and run it as-is (still log it).
 - If grounding reveals the prompt rests on a wrong assumption (file doesn't
-  exist, feature already present), surface that *before* executing — a better
-  prompt isn't a wrong one made fluent.
+  exist, feature already present), state the correction. Execute the corrected
+  prompt. Add the correction to "Decided by default". A better prompt isn't a
+  wrong one made fluent.
 - Never invent file paths or APIs in the rewrite. Anchors must be ones you
   verified in step 2.
+
+## Decide by default
+
+Apply the Sort block to every open decision.
+
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+Apply the Record block to each default.
+
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+Apply the Queue block when a decision blocks mid-run or an input is missing.
+
+> If a blocking criterion appears mid-run, queue it instead of blocking.
+> If no default exists because an input is missing, queue a ticket naming the missing input.
+> Continue with other work.
 
 ## Review mode
 
@@ -67,7 +87,7 @@ Run this section instead of Steps 1-6 when the user says "/prompt-improve review
 2. Read the output. Note the `since last review` count.
 3. If the expansion ratio exceeds 2.5x, treat it as over-expansion.
 4. Skim the recent notes for a repeated weakness.
-5. Read [review.md](review.md) and follow it exactly.
+5. Read [review.md](review.md). Do each step in it.
 6. If stats and notes show nothing wrong, append the marker and change nothing.
 
 ## Getting better over time
