@@ -64,6 +64,8 @@ data directory under `~/.claude/`, add a `migrate_data_dir` line to
 | **block** | Stop and wait for the user's answer |
 | **show** | Print output to the user |
 | **name** | Cite a concrete path, section, or line |
+| **decide by default** | Take the recommended option without asking, then record it |
+| **queue** | Create a ticket for a blocker and continue other work |
 
 Not: *fire*, *drive through*, *chain*, *load* (for skills), *follow ... exactly*
 (for files — that's **read**).
@@ -75,7 +77,28 @@ Not: *fire*, *drive through*, *chain*, *load* (for skills), *follow ... exactly*
 | **ticket** | The unit of tracked work, in any tracker |
 | **diff** | The change under review |
 | **finding** | One defect or objection a review produces |
+| **question set** | Every must-ask question for a ticket, sent as one numbered message |
 
 A tracked work item is a **ticket** — never a *story*, *user story*, or *issue*.
 `ticket-write` keeps *User story* and *Technical story* only where they name the
 two ticket **types**; everywhere else the noun is *ticket*.
+
+## Decide-by-default blocks
+
+A skill that adopts the decide-by-default rule copies these blocks verbatim.
+Do not reword them per skill.
+
+**Sort**
+> Sort every open decision. If it is irreversible, block. If it changes scope or destination, block.
+> If it spends money, block. If it touches secrets or credentials, block.
+> If it is a taste call on something users see, block. Otherwise decide by default.
+
+**Record**
+> Add each default to "Decided by default". Write the choice, the alternative rejected, and one line of why.
+> Put the list in the ticket resolution comment. Put the same list in the PR body.
+
+**Queue**
+> If a blocker appears mid-run, queue it. Name the missing input in the ticket. Continue with other work.
+
+**Question set**
+> Before work starts, collect every must-ask question. Send the question set as one numbered message at planning time. Block until the user answers.
