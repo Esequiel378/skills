@@ -112,6 +112,14 @@ done
 # section for each CLI; re-running upgrades both to the package's version.
 if command -v uv >/dev/null; then
   uv tool install --upgrade graphifyy -q
+  # Hooks call bare `graphify`, so uv's tool bin dir must be on PATH for every shell.
+  uv tool update-shell -q >/dev/null 2>&1 || true
+  uv_bin="$(uv tool dir --bin)"
+  command -v cygpath >/dev/null && uv_bin="$(cygpath -u "$uv_bin")"
+  PATH="$uv_bin:$PATH"
+  # Not `uv tool run`: that builds a second env (tree-sitter needs a C compiler on Windows).
+  GRAPHIFY_PY="$(uv tool dir)/graphifyy/bin/python"
+  [ -x "$GRAPHIFY_PY" ] || GRAPHIFY_PY="$(uv tool dir)/graphifyy/Scripts/python.exe"
   graphify install --platform claude >/dev/null
   graphify install --platform agents >/dev/null
   # `graphify claude install` and `graphify codex install` are per project:
@@ -119,7 +127,7 @@ if command -v uv >/dev/null; then
   # at the user-level files so every project gets the rules. Claude's
   # PreToolUse hooks do nothing in a repo without graphify-out/. Codex's hook
   # is a no-op by design, so AGENTS.md is all Codex needs.
-  uv tool run --from graphifyy python - <<'PY'
+  "$GRAPHIFY_PY" - <<'PY'
 from pathlib import Path
 from graphify import install as g
 home = Path.home()
@@ -130,7 +138,8 @@ for md, marker, kind in ((home / ".claude" / "CLAUDE.md", g._CLAUDE_MD_MARKER, "
     if new != text:
         md.parent.mkdir(parents=True, exist_ok=True)
         g._write_keep_newline(md, new, nl)
-g._install_claude_hook(home)
+# project=True writes bare `graphify`, not this machine's absolute path, so a synced settings.json works anywhere.
+g._install_claude_hook(home, project=True)
 PY
   echo "installed $(graphify --version)"
 else
@@ -144,7 +153,9 @@ fi
 if command -v claude >/dev/null; then
   claude mcp remove --scope user media >/dev/null 2>&1 || true
   claude mcp add --scope user media -- "$REPO/scripts/media-mcp" >/dev/null
-  python3 - <<'PY'
+  # Windows has no python3; uv supplies a Python when one is missing.
+  if command -v uv >/dev/null; then py=(uv run --no-project -q python); else py=(python3); fi
+  "${py[@]}" - <<'PY'
 import json
 import os
 from pathlib import Path
