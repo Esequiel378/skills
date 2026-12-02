@@ -14,6 +14,25 @@ A review lens that hunts silent failure modes and tests that don't prove anythin
 - Summary body is ONE casual line: `@author a couple small changes` / `left a few comments, non-blockers. thanks @author` / `minor comments, thanks @author`. For big discussions: `slack me and we can discuss! good stab but i see a few blockers worth discussion`.
 - Stacked PRs: an issue fixed later in the stack is not a blocker here — name the PR number that must pick it up.
 
+## Perturbation pass
+
+Reading finds what looks wrong. Perturbing finds what behaves wrong. po's strongest findings come from changing one input and watching the output move.
+
+1. Name the diff's core decision function: the code that turns inputs into the answer the client sees.
+2. Build one baseline input that takes the happy path. Run it.
+3. Vary one axis at a time from the baseline. Run each variant.
+   - **Each input field.** Vary every field the input carries, compared or not. A field the decision ignores is a candidate false match.
+   - **Boundaries.** Extend, shrink, and shift ranges. Use equal and overlapping values.
+   - **Order.** Reverse every array an upstream system controls.
+   - **Ties.** Make two items equal on every compared field. Give them different outcomes. Reverse their order.
+   - **State.** Try each status or lifecycle value: draft, void, closed, pending. Repeat on every path that reaches the same decision.
+   - **Contradictory upstream data.** Send a count that disagrees with the array, an empty page that says more exist, and a header that disagrees with its lines.
+4. If the output changes and the diff gives no reason, record a finding.
+5. If two paths reach the same decision, compare their filters in both directions.
+6. If you cannot run code, write the variant as a concrete input and its traced output.
+
+Phrase it as the repro: "i kept everything fixed and only changed X. the response went from Y to Z. what's expected?", "reversing only the upstream array flips which item gets which result. seems flaky".
+
 ## What to hunt, in priority order
 
 1. **Silent failure modes** — a parse/schema that drops keys silently, silent filtering, data that disappears with no signal. Phrase: "this will happen silently (not 400)".
