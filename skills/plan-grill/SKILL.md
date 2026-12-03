@@ -5,9 +5,16 @@ description: Use when the user wants to stress-test a plan or design, asks to be
 
 Stress-test the plan. Walk down each branch of the design tree. Resolve dependencies between decisions one at a time. For each question, form a recommended answer.
 
-If the user explicitly asks to be grilled ("grill me"), ask every question interactively, one at a time. Give your recommended answer with each question.
+Run in sort mode by default. Follow the steps below.
 
-Otherwise, run in sort mode. Follow the steps below.
+If the user's own message says "grill me" or asks for one question at a time, run in interactive mode:
+
+1. Apply the Sort block to each question.
+2. Ask only the blocking questions, one at a time. Give your recommended answer with each question.
+3. Take your recommended answer for every other question. Do not ask about it.
+4. After the last blocking answer, show the defaults as one numbered list the user can override.
+
+A skill or a session that runs plan-grill is not the user asking to be grilled.
 
 1. If a question can be answered by exploring the codebase, explore the codebase instead of asking.
 2. If a blocking criterion appears mid-run or an input is missing, apply the Queue block.
