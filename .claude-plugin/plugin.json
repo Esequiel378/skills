@@ -20,6 +20,7 @@
     "./skills/pr-review-po",
     "./skills/pr-review-sl",
     "./skills/prompt-improve",
+    "./skills/prompt-improve-game",
     "./skills/prototype-build",
     "./skills/release-scaffold",
     "./skills/retro",
