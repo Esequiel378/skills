@@ -33,7 +33,7 @@ optional.
   `git log <old>..<new> --oneline`.
 - Re-verify every finding against the new head. Continue.
 
-## 2. Map every draft to a diff line
+## 2. Map every draft to diff lines
 
 GitHub only accepts inline comments on lines inside the PR diff.
 
@@ -44,6 +44,44 @@ GitHub only accepts inline comments on lines inside the PR diff.
   new side.
 - If a line falls outside every hunk, don't drop the comment. Move it into the
   review body as `` `path` line N: <body> ``.
+
+### Select enough lines
+
+GitHub previews the selected lines above the comment. The reader must be able to
+check the comment against that preview alone. The draft's line is a starting
+point, not the selection.
+
+For each draft:
+
+1. Read the file at the PR head around the line.
+2. Find the code that causes what the comment describes. If the draft points at
+   a nearby code comment or a closing brace, move to that code.
+3. Select the smallest range that shows that code. Include the opening line that
+   gives it meaning, such as the function signature, the condition, or the key.
+4. Print the selected lines next to the body. Check that every "this", "here",
+   and "these" in the body points at a selected line.
+5. If the check fails, widen the range or move it. Check again.
+
+Limits:
+
+- Use a single line only if it passes the check alone.
+- Aim for 10 lines or fewer. If the range needs more, select the part that
+  causes the problem.
+- Keep both ends inside one hunk, on the new side.
+- If the causing code is in another file of the diff, anchor the comment there.
+- If the causing code is outside the diff, name its path and symbol in the body.
+- If you move an anchor to another file or add a path to a body, add it to
+  "Decided by default".
+
+Example: the comment says "`display` is kept as is, since only the system is
+checked".
+
+Bad: line 125, a code comment about `text`. The preview shows neither `display`
+nor the system check.
+
+Good: the `if (isCoding)` block that checks only `system`, then keeps every field
+in `CODING_FIELDS`. That list sits far above the block, so the body says that
+`CODING_FIELDS` includes `display`.
 
 ## 3. Add the comments to the pending review
 
@@ -63,7 +101,8 @@ gh api repos/<o>/<r>/pulls/<n>/reviews --input - <<'EOF'
   "commit_id": "<headRefOid>",
   "body": "<review-body summary>",
   "comments": [
-    {"path": "<repo-root path>", "line": 142, "side": "RIGHT", "body": "<comment>"}
+    {"path": "<repo-root path>", "start_line": 138, "start_side": "RIGHT",
+     "line": 142, "side": "RIGHT", "body": "<comment>"}
   ]
 }
 EOF
@@ -72,11 +111,14 @@ EOF
 If one exists, add each comment to it. Leave its existing comments alone.
 
 ```bash
-gh api graphql -f query='mutation($id:ID!,$path:String!,$line:Int!,$body:String!){
+gh api graphql -f query='mutation($id:ID!,$path:String!,$start:Int,$line:Int!,$body:String!){
   addPullRequestReviewThread(input:{pullRequestReviewId:$id,path:$path,
-    line:$line,side:RIGHT,body:$body}){thread{id}}}' \
-  -f id=<node_id> -f path=<path> -F line=<line> -f body=<comment>
+    startLine:$start,startSide:RIGHT,line:$line,side:RIGHT,body:$body}){thread{id}}}' \
+  -f id=<node_id> -f path=<path> -F start=<first line> -F line=<last line> -f body=<comment>
 ```
+
+In both calls, `line` is the last line of the range. If the selection is a single
+line, omit the start line and start side.
 
 If the pending review already exists, don't touch its body. Show the
 review-body summary for the user to paste at submit time.
@@ -90,7 +132,7 @@ with the rest.
 ## 4. Report
 
 - Link the PR's "Files changed" tab.
-- List each comment added, as `path` line N.
+- List each comment added, as `path` lines N-M.
 - List each comment moved into the review body, and why.
 - List each comment GitHub rejected, with its draft text.
 - List each default, under "Decided by default".
