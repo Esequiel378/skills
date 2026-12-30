@@ -36,6 +36,7 @@ nav ul { list-style: none; margin: 0; padding: 0; }
 .jump:hover { background: var(--haze); }
 .jump[aria-current="true"] { background: var(--pine); color: var(--haze); }
 .mark { flex: none; min-width: 1.6em; height: 1.6em; line-height: 1.5em; padding: 0 .3em; text-align: center; border-radius: 1em; border: 1px solid var(--stone); font-size: 13px; font-weight: 700; transform: translateY(-1px); }
+.mark:empty::before { content: "\200b"; }
 .mark.picked { background: var(--moss); border-color: var(--moss); color: #fff; }
 .mark.rework { background: var(--ember); border-color: var(--ember); color: #fff; }
 
@@ -52,7 +53,7 @@ main { height: 100vh; overflow-y: auto; padding: 32px 40px 48px; }
 .lane.seen { box-shadow: inset 0 0 0 2px var(--stone); }
 .lane.picked { background: var(--moss); color: #fff; }
 .play { border: 0; background: none; font: 700 26px/1 var(--title); display: grid; place-content: center; gap: 6px; justify-items: center; }
-.play.long { font-size: 18px; }
+.play.long { font-size: 18px; white-space: nowrap; }
 .play svg { width: 18px; height: 18px; fill: currentColor; }
 .play:hover, .play.on { background: rgb(20 35 31 / .1); }
 .picked .play:hover, .picked .play.on { background: rgb(255 255 255 / .16); }
@@ -81,6 +82,7 @@ main { height: 100vh; overflow-y: auto; padding: 32px 40px 48px; }
 .view figcaption { font-size: 15px; }
 .view img, .view video { display: block; max-width: 100%; max-height: 52vh; margin: auto; cursor: zoom-in; }
 .view video { cursor: auto; }
+.more { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .many .view img, .many .view video { max-height: max(180px, calc(50vh - 215px)); }
 .view iframe, #zoom iframe { display: block; border: 0; background: #fff; width: 100%; }
 .view .live { flex-basis: 100%; }
@@ -210,6 +212,7 @@ function show(i) {
   const p = pickOf(a), kind = kindOf(a.candidates[0]), words = WORDS[kind] ?? WORDS.image
   lanes = [...(a.now ? [{ id: "now", name: "Now", ...a.now }] : []), ...a.candidates.map(c => ({ ...c, name: nameOf(a, c.id) }))]
   last = null
+  const shown = lanes.filter(l => kindOf(l) !== "none").length
   const note = el("textarea", { id: "note", value: p.note, placeholder: "For example: B, but warmer and simpler" })
   note.oninput = () => { clearTimeout(timer); timer = setTimeout(flush, 600); say("Saving") }
   const key = t => el("kbd", { textContent: t }), n = a.candidates.length, first = lanes[a.now ? 1 : 0].name
@@ -218,7 +221,7 @@ function show(i) {
     el("p", { className: "when", textContent: a.when ?? "" }),
     el("p", { className: "ask", textContent: `${a.round > 1 ? `Round ${a.round}. ` : ""}${a.ask ?? ""}` }),
     ...(a.asked ? [el("p", { className: "asked", textContent: `Made again from your note: "${a.asked}"` })] : []),
-    el("div", { className: "lanes" + (["audio", "text", "none"].includes(kind) ? "" : lanes.filter(l => kindOf(l) !== "none").length > 2 ? " cards many" : " cards") }, ...lanes.map(l => lane(a, l))),
+    el("div", { className: "lanes" + (["audio", "text", "none"].includes(kind) ? "" : [" cards", " cards many", " cards many more"][(shown > 2) + (shown > 4)]) }, ...lanes.map(l => lane(a, l))),
     ...(a.claude ? [el("p", { className: "ask", style: "margin-top:12px", textContent: "Claude: " + a.claude })] : []),
     el("div", { className: "suggest" }, el("label", { htmlFor: "note", textContent: "Suggest a change" }),
       el("p", { textContent: "Say what to do differently. If one is close, pick it too and I'll build on it." }), note),
