@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Options</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700&display=swap">
+<style>
+:root {
+  --fog: #cfd8d6;
+  --haze: #dfe6e4;
+  --pine: #14231f;
+  --stone: #4c5f5a;
+  --moss: #3f6212;
+  --ember: #9a3f12;
+  --reed: #a9b8b4;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --title: "Alegreya", Georgia, serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--fog); color: var(--pine); font: 400 18px/1.4 var(--body); font-variant-numeric: lining-nums; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+button, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--pine); outline-offset: 2px; }
+
+nav { height: 100vh; overflow-y: auto; padding: 24px 12px 24px 24px; border-right: 1px solid var(--reed); }
+nav h1 { font: 700 26px/1.1 var(--title); margin: 0 0 4px; }
+nav p { margin: 0 0 16px; color: var(--stone); font-size: 16px; }
+nav h2 { font: 700 16px/1.2 var(--body); color: var(--stone); margin: 18px 0 4px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+.jump { display: flex; gap: 10px; align-items: baseline; width: 100%; text-align: left; border: 0; background: none; padding: 5px 8px; border-radius: 4px; line-height: 1.25; }
+.jump:hover { background: var(--haze); }
+.jump[aria-current="true"] { background: var(--pine); color: var(--haze); }
+.mark { flex: none; min-width: 1.6em; height: 1.6em; line-height: 1.5em; padding: 0 .3em; text-align: center; border-radius: 1em; border: 1px solid var(--stone); font-size: 13px; font-weight: 700; transform: translateY(-1px); }
+.mark:empty::before { content: "\200b"; }
+.mark.picked { background: var(--moss); border-color: var(--moss); color: #fff; }
+.mark.rework { background: var(--ember); border-color: var(--ember); color: #fff; }
+
+main { height: 100vh; overflow-y: auto; padding: 32px 40px 48px; }
+.stage { max-width: 1080px; }
+.stage h2 { font: 700 40px/1.05 var(--title); margin: 0 0 6px; text-wrap: balance; }
+.when { margin: 0; font-size: 20px; max-width: 62ch; }
+.ask { margin: 2px 0 0; color: var(--stone); max-width: 62ch; }
+.asked { margin: 14px 0 0; padding-left: 14px; border-left: 4px solid var(--ember); max-width: 62ch; }
+
+.lanes { margin: 26px 0 0; display: grid; gap: 10px; }
+.lane { display: grid; grid-template-columns: 56px minmax(0, 1fr) 148px; align-items: stretch; background: var(--haze); border-radius: 6px; overflow: hidden; min-height: 92px; }
+.lane.today { background: transparent; box-shadow: inset 0 0 0 1px var(--reed); margin-bottom: 10px; }
+.lane.seen { box-shadow: inset 0 0 0 2px var(--stone); }
+.lane.picked { background: var(--moss); color: #fff; }
+.play { border: 0; background: none; font: 700 26px/1 var(--title); display: grid; place-content: center; gap: 6px; justify-items: center; }
+.play.long { font-size: 18px; white-space: nowrap; }
+.play svg { width: 18px; height: 18px; fill: currentColor; }
+.play:hover, .play.on { background: rgb(20 35 31 / .1); }
+.picked .play:hover, .picked .play.on { background: rgb(255 255 255 / .16); }
+.use { border: 0; border-left: 1px solid rgb(20 35 31 / .14); background: none; font-weight: 700; padding: 0 12px; }
+.use:hover { background: var(--pine); color: var(--haze); }
+.picked .use { border-color: rgb(255 255 255 / .3); }
+.picked .use:hover { background: rgb(0 0 0 / .25); color: #fff; }
+.none { align-self: center; color: var(--stone); padding: 0 12px; }
+
+.waves { position: relative; min-width: 0; padding: 0; border: 0; background: none; display: block; width: 100%; height: 100%; text-align: left; }
+.waves canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.waves .names { position: absolute; inset: 6px 0 auto; font-size: 15px; pointer-events: none; }
+.waves .names span { position: absolute; white-space: nowrap; }
+.plain { display: grid; gap: 6px; align-content: center; padding: 10px 12px; }
+.plain audio { width: 100%; height: 40px; }
+.words { margin: 0; align-self: center; padding: 18px 16px; font: 500 24px/1.35 var(--title); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+.cards .lane { grid-template-rows: minmax(120px, 1fr) 56px; margin: 0; }
+.cards .play { grid-row: 2; grid-auto-flow: column; align-items: center; }
+.cards .use { grid-row: 2; grid-column: 3; }
+.cards .empty { grid-column: 1 / -1; grid-template-rows: 56px; min-height: 0; }
+.cards .empty > * { grid-row: 1; }
+.view { grid-row: 1; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; padding: 14px; min-width: 0; }
+.view figure { flex: 1 1 180px; margin: 0; min-width: 0; text-align: center; }
+.view figcaption { font-size: 15px; }
+.view img, .view video { display: block; max-width: 100%; max-height: 52vh; margin: auto; cursor: zoom-in; }
+.view video { cursor: auto; }
+.more { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.many .view img, .many .view video { max-height: max(180px, calc(50vh - 215px)); }
+.view iframe, #zoom iframe { display: block; border: 0; background: #fff; width: 100%; }
+.view .live { flex-basis: 100%; }
+
+.suggest { margin: 26px 0 0; }
+.suggest label { font-weight: 700; font-size: 20px; }
+.suggest p { margin: 0 0 8px; color: var(--stone); max-width: 66ch; }
+textarea { width: 100%; min-height: 84px; padding: 12px 14px; border: 1px solid var(--stone); border-radius: 6px; background: var(--haze); resize: vertical; }
+.foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 18px 0 0; }
+.step { border: 1px solid var(--pine); background: none; border-radius: 6px; padding: 9px 18px; font-weight: 700; }
+.step:hover { background: var(--pine); color: var(--haze); }
+.step:disabled { opacity: .35; pointer-events: none; }
+.step.next { background: var(--pine); color: var(--haze); }
+.saved { margin-left: auto; color: var(--stone); min-width: 9ch; text-align: right; }
+.saved.bad { color: var(--ember); font-weight: 700; }
+.keys { margin: 20px 0 0; color: var(--stone); font-size: 16px; max-width: 80ch; }
+kbd { font: 700 14px/1 var(--body); padding: 2px 6px; border: 1px solid var(--stone); border-radius: 4px; }
+details { margin: 18px 0 0; max-width: 80ch; }
+summary { cursor: pointer; font-weight: 700; }
+details dt { font-weight: 700; margin-top: 10px; }
+details dd { margin: 0; overflow-wrap: anywhere; }
+.volume { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; color: var(--stone); font-size: 16px; }
+.volume input { flex: 1; min-width: 0; accent-color: var(--pine); }
+.done { width: 100%; margin: 10px 0 0; }
+#feedback { margin: 10px 0 0; min-height: 120px; font-size: 15px; }
+
+#zoom { width: 100vw; height: 100vh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--fog); color: var(--pine); }
+#zoom:focus-visible { outline: 0; }
+#zoom[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+#zoom .big { overflow: auto; display: grid; place-items: center; gap: 12px; padding: 14px; }
+#zoom .big img { max-width: 100%; max-height: calc(100vh - 110px); cursor: zoom-in; }
+#zoom .big img[src$=".svg"] { width: 100%; height: calc(100vh - 110px); object-fit: contain; }
+#zoom .big img.real { max-width: none; max-height: none; cursor: zoom-out; }
+#zoom .big iframe { height: calc(100vh - 110px); }
+#zoom .bar { display: flex; gap: 16px; align-items: center; padding: 10px 20px; border-top: 1px solid var(--reed); font: 700 26px/1 var(--title); }
+#zoom .bar .step { font: 700 18px/1.4 var(--body); }
+#zoom .bar .step:last-child { margin-left: auto; }
+
+@media (max-width: 860px) {
+  body { grid-template-columns: minmax(0, 1fr); }
+  nav { height: auto; max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--reed); padding: 16px; }
+  main { height: auto; padding: 20px 16px 40px; }
+  .stage h2 { font-size: 30px; }
+  .lane { grid-template-columns: 48px minmax(0, 1fr) 92px; }
+  .many .view img, .many .view video { max-height: 52vh; }
+}
+</style>
+</head>
+<body>
+<nav aria-label="Everything to judge">
+  <h1 id="title">Options</h1>
+  <p id="count">Loading</p>
+  <div class="volume" id="volume" hidden><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step="0.01"></div>
+  <button class="step done" id="done">I'm done for now</button>
+  <textarea id="feedback" readonly hidden aria-label="Your picks, to paste to Claude"></textarea>
+  <div id="index"></div>
+</nav>
+<main id="main"><div class="stage" id="stage"></div></main>
+<dialog id="zoom" aria-label="Full size" autofocus></dialog>
+<script type="application/json" id="data"></script>
+
+<script>
+"use strict"
+const $ = (s, r = document) => r.querySelector(s)
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const NS = "http://www.w3.org/2000/svg"
+const icon = d => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 20 20"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", d); s.append(p); return s }
+const PLAY = "M4 2l13 8-13 8z", STOP = "M4 4h12v12H4z", LOOK = "M2 2h7v3H5v4H2zM18 18h-7v-3h4v-4h3z"
+const GAP = 0.35
+const KINDS = { audio: /\.(flac|mp3|ogg|opus|wav|m4a)$/i, video: /\.(mp4|webm|mov)$/i, page: /\.html?$/i, image: /\.(png|jpe?g|webp|avif|gif|svg)$/i }
+const WORDS = { audio: ["plays", "play", "heard"], video: ["plays", "play", "saw"], image: ["shows", "show", "saw"], page: ["shows", "show", "saw"], text: ["marks", "mark", "marked"] }
+
+// serve.py leaves this empty and answers page.json. An Artifact has no server, so its page.json is written in here.
+const inline = $("#data").textContent.trim(), served = !inline
+const url = p => served ? "file?p=" + encodeURIComponent(p) : p.split("/").map(encodeURIComponent).join("/")
+const kindOf = v => v.text != null ? "text" : Object.keys(KINDS).find(k => KINDS[k].test(v.files?.[0]?.path ?? "")) ?? "none"
+const store = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } }
+
+let groups = [], assets = [], picks = {}, at = 0, lanes = [], playing = null, last = null, stamp = "", timer = 0, visit = 0, ctx, gain, KEY = "picks"
+
+const pickOf = a => { const p = picks[a.id]; return p && p.round === a.round ? p : { pick: null, note: "" } }
+const stateOf = a => { const p = pickOf(a); return p.note ? "rework" : p.pick ? "picked" : "" }
+const nameOf = (a, id) => id.startsWith(`r${a.round}-`) ? id.split("-").pop().toUpperCase() : id
+
+async function read() {
+  if (!served) return [JSON.parse(inline), JSON.parse(store.get(KEY) ?? "{}")]
+  return Promise.all(["page.json", "picks.json"].map(async f => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.json() }))
+}
+async function load() {
+  if (!served) KEY = "picks " + JSON.parse(inline).title
+  const [d, p] = await read(), s = JSON.stringify(d)
+  if (s === stamp) return
+  const here = assets[at]?.id, was = assets[at]?.round, first = !stamp
+  stamp = s; picks = p; groups = d.groups; assets = groups.flatMap(g => g.assets)
+  document.title = $("#title").textContent = d.title
+  $("#volume").hidden = !assets.some(a => a.candidates.some(c => ["audio", "video"].includes(kindOf(c))))
+  const found = assets.findIndex(x => x.id === (first ? decodeURIComponent(location.hash.slice(1)) : here))
+  if (first) show(found >= 0 ? found : Math.max(0, assets.findIndex(x => !stateOf(x))))
+  else {
+    at = Math.max(0, found)
+    if (assets[at]?.round !== was) show(at)
+    else drawIndex()
+  }
+}
+
+function drawIndex() {
+  const decided = assets.filter(stateOf).length
+  $("#count").textContent = assets.length ? `${decided} of ${assets.length} decided` : "Nothing is up yet"
+  $("#index").replaceChildren(...groups.flatMap(g => [...(g.name ? [el("h2", { textContent: g.name })] : []), el("ul", {}, ...g.assets.map(a => {
+    const i = assets.indexOf(a), st = stateOf(a), p = pickOf(a)
+    const mark = el("span", { className: "mark " + st, textContent: st === "rework" ? "!" : st ? (p.pick === "now" ? "✓" : nameOf(a, p.pick)) : "" })
+    const b = el("button", { className: "jump", onclick: () => show(i) }, mark, el("span", { textContent: a.title }))
+    b.setAttribute("aria-current", i === at)
+    b.setAttribute("aria-label", `${a.title}, ${st === "rework" ? "to rework" : st ? "picked" : "not decided"}`)
+    return el("li", {}, b)
+  }))]))
+  if (!served) $("#feedback").value = feedback()
+}
+
+function show(i) {
+  stop()
+  flush()
+  at = i
+  const a = assets[i], stage = $("#stage"), mine = ++visit
+  if (!a) return drawIndex()
+  history.replaceState(null, "", "#" + encodeURIComponent(a.id))
+  const p = pickOf(a), kind = kindOf(a.candidates[0]), words = WORDS[kind] ?? WORDS.image
+  lanes = [...(a.now ? [{ id: "now", name: "Now", ...a.now }] : []), ...a.candidates.map(c => ({ ...c, name: nameOf(a, c.id) }))]
+  last = null
+  const shown = lanes.filter(l => kindOf(l) !== "none").length
+  const note = el("textarea", { id: "note", value: p.note, placeholder: "For example: B, but warmer and simpler" })
+  note.oninput = () => { clearTimeout(timer); timer = setTimeout(flush, 600); say("Saving") }
+  const key = t => el("kbd", { textContent: t }), n = a.candidates.length, first = lanes[a.now ? 1 : 0].name
+  stage.replaceChildren(
+    el("h2", { textContent: a.title }),
+    el("p", { className: "when", textContent: a.when ?? "" }),
+    el("p", { className: "ask", textContent: `${a.round > 1 ? `Round ${a.round}. ` : ""}${a.ask ?? ""}` }),
+    ...(a.asked ? [el("p", { className: "asked", textContent: `Made again from your note: "${a.asked}"` })] : []),
+    el("div", { className: "lanes" + (["audio", "text", "none"].includes(kind) ? "" : [" cards", " cards many", " cards many more"][(shown > 2) + (shown > 4)]) }, ...lanes.map(l => lane(a, l))),
+    ...(a.claude ? [el("p", { className: "ask", style: "margin-top:12px", textContent: "Claude: " + a.claude })] : []),
+    el("div", { className: "suggest" }, el("label", { htmlFor: "note", textContent: "Suggest a change" }),
+      el("p", { textContent: "Say what to do differently. If one is close, pick it too and I'll build on it." }), note),
+    el("div", { className: "foot" },
+      el("button", { className: "step", textContent: "Previous", disabled: i === 0, onclick: () => show(i - 1) }),
+      el("button", { className: "step next", textContent: "Next", disabled: i === assets.length - 1, onclick: () => show(i + 1) }),
+      el("span", { className: "saved", id: "saved" })),
+    el("p", { className: "keys" }, "Keys: ", ...(a.now && kindOf(a.now) !== "none" ? [key("0"), ` ${words[0]} today's, `] : []), key("1"), ...(n > 1 ? [" to ", key(String(n))] : []), ` ${words[1]} ${first}${n > 1 ? " to " + lanes.at(-1).name : ""}, `, key("Enter"), ` picks the one you ${words[2]} last and goes on, `, key("←"), " ", key("→"), " move between them."),
+    ...(a.candidates.some(c => c.recipe) ? [el("details", {}, el("summary", { textContent: "What I asked for" }), el("dl", {}, ...lanes.filter(l => l.recipe).flatMap(l => [el("dt", { textContent: l.name }), el("dd", { textContent: l.recipe })])))] : []))
+  $("#main").scrollTop = 0
+  mark()
+  drawIndex()
+  $('.jump[aria-current="true"]')?.scrollIntoView({ block: "nearest" })
+  if (kind === "audio") hear(mine)
+}
+
+function lane(a, l) {
+  const today = l.id === "now", kind = kindOf(l)
+  l.row = el("div", { className: "lane" + (today ? " today" : "") })
+  if (kind === "none") { l.row.classList.add("empty"); l.row.append(el("span"), el("span", { className: "none", textContent: l.none ?? "There is none today." })) }
+  else {
+    const verb = kind === "audio" || kind === "video" ? "Play" : "Look at"
+    l.play = el("button", { className: "play" + (l.name.length > 1 ? " long" : ""), onclick: () => act(l) }, el("span", { textContent: l.name }), ...(kind === "text" ? [] : [icon(verb === "Play" ? PLAY : LOOK)]))
+    l.play.setAttribute("aria-label", `${verb} ${today ? "today's" : l.name}`)
+    l.row.append(l.play, view[kind](a, l))
+  }
+  l.use = el("button", { className: "use", onclick: () => pick(l.id) })
+  l.row.append(l.use)
+  return l.row
+}
+
+const view = {
+  audio(a, l) {
+    l.clips = l.files.map(f => ({ ...f }))
+    l.canvas = el("canvas")
+    l.names = el("div", { className: "names" })
+    l.waves = el("button", { className: "waves", tabIndex: -1, onclick: e => seek(l, e) }, l.canvas, l.names)
+    l.waves.setAttribute("aria-label", `Play ${l.id === "now" ? "today's" : l.name} from a point`)
+    return l.waves
+  },
+  text: (a, l) => el("p", { className: "words", textContent: l.text }),
+  image: (a, l) => shots(a, l, f => el("img", { src: url(f.path), alt: f.name || l.name, onclick: () => zoom(l) })),
+  video: (a, l) => shots(a, l, f => { const v = el("video", { src: url(f.path), controls: true, loop: !!f.loop }); v.onplay = () => { seen(l); stop(v) }; return v }),
+  page: (a, l) => shots(a, l, f => frame(a, l, f), "live"),
+}
+const shots = (a, l, make, wide = "") => {
+  const v = el("div", { className: "view" }, ...l.files.map(f => el("figure", { className: wide }, make(f), ...(f.name ? [el("figcaption", { textContent: f.name })] : []))))
+  if (a.back) v.style.background = a.back
+  return v
+}
+function frame(a, l, f, big) {
+  const e = el("iframe", { src: url(f.path), title: f.name || l.name })
+  e.setAttribute("sandbox", "allow-scripts")
+  if (!big) e.style.height = (a.height ?? 480) + "px"
+  return e
+}
+
+function seen(l) { last = l; for (const o of lanes) o.row.classList.toggle("seen", o === l && kindOf(l) !== "audio") }
+function act(l) {
+  const kind = kindOf(l)
+  if (kind === "none") return
+  if (kind === "audio") return toggle(l)
+  seen(l)
+  if (kind === "video") { const v = $("video", l.row); l.row.scrollIntoView({ block: "nearest" }); return v.paused ? v.play() : v.pause() }
+  if (kind !== "text") zoom(l)
+}
+
+function zoom(l) {
+  seen(l)
+  const a = assets[at], z = $("#zoom"), kind = kindOf(l)
+  const big = el("div", { className: "big" }, ...l.files.map(f => kind === "page" ? frame(a, l, f, true) : el("img", { src: url(f.path), alt: f.name || l.name, onclick: e => e.target.classList.toggle("real") })))
+  if (a.back) big.style.background = a.back
+  z.replaceChildren(big, el("div", { className: "bar" }, el("span", { textContent: l.name }),
+    el("button", { className: "step next", textContent: pickOf(a).pick === l.id ? "Picked" : l.use.textContent, onclick: () => { if (pickOf(a).pick !== l.id) pick(l.id); z.close() } }),
+    el("button", { className: "step", textContent: "Close", onclick: () => z.close() })))
+  if (!z.open) z.showModal()
+}
+
+async function hear(mine) {
+  if (!ctx) { ctx = new AudioContext(); gain = ctx.createGain(); gain.connect(ctx.destination); setVolume() }
+  for (const l of lanes) if (l.clips) try {
+    await Promise.all(l.clips.map(async c => { const r = await fetch(url(c.path)); if (!r.ok) throw new Error(c.path); c.buffer = await ctx.decodeAudioData(await r.arrayBuffer()) }))
+  } catch {
+    // Some Artifact sandboxes refuse fetch: the browser's own player still plays the file.
+    l.native = l.clips.map((c, i) => el("audio", { src: url(c.path), controls: true, loop: l.clips.length === 1 && !!c.loop, onplay: e => { stop(e.target); last = l }, onended: () => l.native[i + 1]?.play() }))
+    l.waves.replaceWith(el("div", { className: "plain" }, ...l.native))
+  }
+  if (mine === visit) paintAll()
+}
+const drawn = () => lanes.filter(l => l.clips && !l.native)
+const length = l => l.clips.reduce((t, c) => t + c.buffer.duration, 0) + GAP * Math.max(0, l.clips.length - 1)
+function paintAll() {
+  const longest = Math.max(...drawn().map(length))
+  for (const l of drawn()) {
+    let t = 0
+    l.span = longest
+    for (const c of l.clips) { c.from = t; t += c.buffer.duration + GAP }
+    l.names.replaceChildren(...l.clips.filter(c => c.name).map(c => { const n = el("span", { textContent: c.name }); n.style.left = c.from / longest * 100 + "%"; return n }))
+    paint(l)
+  }
+}
+
+function paint(l, head = -1) {
+  const c = l.canvas, r = c.getBoundingClientRect(), k = devicePixelRatio || 1
+  if (!r.width || !l.span) return
+  if (c.width !== Math.round(r.width * k) || c.height !== Math.round(r.height * k)) { c.width = Math.round(r.width * k); c.height = Math.round(r.height * k) }
+  const g = c.getContext("2d"), css = getComputedStyle(l.row).color, w = 3 * k, step = 4 * k
+  g.clearRect(0, 0, c.width, c.height)
+  g.fillStyle = css
+  for (const clip of l.clips) {
+    const wide = clip.buffer.duration / l.span * c.width, n = Math.max(1, Math.floor(wide / step))
+    if (!clip.peaks || clip.peaks.length !== n) {
+      const d = clip.buffer.getChannelData(0), m = d.length / n
+      clip.peaks = Float32Array.from({ length: n }, (_, i) => { let v = 0; for (let j = Math.floor(i * m), e = (i + 1) * m, q = Math.max(1, m / 400); j < e; j += q) v = Math.max(v, Math.abs(d[Math.floor(j)])); return v })
+      clip.top = Math.max(0.02, ...clip.peaks)
+    }
+    const x0 = clip.from / l.span * c.width, top = Math.max(...l.clips.map(q => q.top ?? 0.02))
+    clip.peaks.forEach((v, i) => {
+      const x = x0 + i * step, h = Math.max(2 * k, Math.sqrt(v / top) * c.height * 0.62)
+      g.globalAlpha = head >= 0 && x / c.width * l.span <= head ? 1 : 0.42
+      g.fillRect(x, c.height * 0.56 - h / 2, w, h)
+    })
+  }
+  if (head >= 0) { g.globalAlpha = 1; g.fillRect(head / l.span * c.width, 0, 2 * k, c.height) }
+}
+
+function toggle(l, from = 0) {
+  if (l.native) { const e = l.native.find(x => !x.paused); return e ? e.pause() : l.native[0].play() }
+  if (playing?.lane === l && !from) return stop()
+  start(l, from)
+}
+function seek(l, e) { if (!l.span) return; const r = l.canvas.getBoundingClientRect(); start(l, Math.max(0, (e.clientX - r.left) / r.width * l.span)) }
+async function start(l, from) {
+  stop()
+  if (!l.span) return
+  await ctx.resume()
+  if (from >= length(l)) from = 0
+  const t0 = ctx.currentTime + 0.03, one = l.clips.length === 1 && !!l.clips[0].loop
+  const nodes = l.clips.filter(c => c.from + c.buffer.duration > from).map(c => {
+    const n = ctx.createBufferSource()
+    n.buffer = c.buffer; n.loop = one; n.connect(gain)
+    n.start(t0 + Math.max(0, c.from - from), Math.max(0, from - c.from))
+    return n
+  })
+  playing = { lane: l, nodes, t0, from, loop: one }
+  last = l
+  l.play.classList.add("on"); l.play.lastChild.replaceWith(icon(STOP))
+  tick()
+}
+function stop(but) {
+  for (const e of document.querySelectorAll("audio, video")) if (e !== but) e.pause()
+  if (!playing) return
+  const l = playing.lane
+  for (const n of playing.nodes) try { n.stop() } catch {}
+  playing = null
+  l.play.classList.remove("on"); l.play.lastChild.replaceWith(icon(PLAY))
+  paint(l)
+}
+function tick() {
+  if (!playing) return
+  const p = playing, d = length(p.lane)
+  let t = p.from + Math.max(0, ctx.currentTime - p.t0)
+  if (p.loop) t %= d
+  else if (t > d + 0.05) return stop()
+  paint(p.lane, t)
+  requestAnimationFrame(tick)
+}
+const setVolume = () => { const v = $("#vol").value ** 2; if (gain) gain.gain.value = v; for (const e of document.querySelectorAll("audio, video")) e.volume = v; store.set("volume", $("#vol").value) }
+$("#vol").value = store.get("volume") ?? 0.8
+$("#vol").oninput = setVolume
+
+function mark() {
+  const p = pickOf(assets[at])
+  for (const l of lanes) {
+    const on = p.pick === l.id
+    l.row.classList.toggle("picked", on)
+    l.use.setAttribute("aria-pressed", on)
+    l.use.textContent = on ? "Picked" : l.id !== "now" ? "Use " + l.name : kindOf(l) === "none" ? "Leave it so" : "Keep today's"
+    if (l.span) paint(l)
+  }
+}
+const say = (t, bad) => { const e = $("#saved"); if (e) { e.textContent = t; e.classList.toggle("bad", !!bad) } }
+function pick(id) {
+  const p = pickOf(assets[at])
+  save(at, p.pick === id ? null : id, $("#note").value)
+}
+function flush() {
+  clearTimeout(timer)
+  const a = assets[at], n = $("#note")
+  if (a && n && n.value.trim() !== pickOf(a).note) save(at, pickOf(a).pick, n.value)
+}
+const post = (to, body) => fetch(to, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => { if (!r.ok) throw new Error(r.status) })
+async function save(i, choice, note) {
+  const a = assets[i]
+  picks[a.id] = { round: a.round, pick: choice, note: note.trim() }
+  if (i === at) mark()
+  drawIndex()
+  if (!served) { store.set(KEY, JSON.stringify(picks)); return say("Saved in this browser") }
+  try { await post("pick", { id: a.id, ...picks[a.id], feedback: feedback() }); say("Saved") }
+  catch { say("Not saved: the page's server has stopped. Tell Claude in the chat.", true) }
+}
+
+// The feedback format of SKILL.md: the server keeps it in feedback.txt, and an Artifact shows it to copy.
+const feedback = () => assets.filter(stateOf).flatMap(a => {
+  const p = pickOf(a)
+  return [`options-iterate ${a.id} round ${a.round}`, p.pick ? `${p.pick}: ${p.note ? `close — ${p.note}` : "accept"}` : `round: ${p.note}`]
+}).join("\n")
+
+if (!served) { $("#feedback").hidden = false; $("#done").textContent = "Copy my picks" }
+$("#done").onclick = async () => {
+  flush()
+  const b = $("#done"), was = served ? "I'm done for now" : "Copy my picks"
+  if (served) try { await post("done", { feedback: feedback() }); b.textContent = "Claude is reading your picks" } catch { b.textContent = "The page's server has stopped" }
+  else {
+    $("#feedback").select()
+    try { await navigator.clipboard.writeText(feedback()) } catch { document.execCommand("copy") }
+    b.textContent = "Copied: paste it to Claude"
+  }
+  setTimeout(() => { b.textContent = was }, 6000)
+}
+
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("textarea, input") || !lanes.length) return
+  const big = $("#zoom").open, step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0
+  if (/^[0-9]$/.test(e.key)) { const l = lanes[+e.key - (assets[at].now ? 0 : 1)]; if (l) act(l) }
+  else if (e.key === "Enter" && e.target.tagName !== "BUTTON" && last && lanes.includes(last)) { if (pickOf(assets[at]).pick !== last.id) pick(last.id); if (big) $("#zoom").close(); if (at < assets.length - 1) setTimeout(() => show(at + 1), 350) }
+  else if (step && big) { const can = lanes.filter(l => kindOf(l) !== "none"); zoom(can[(can.indexOf(last) + step + can.length) % can.length]) }
+  else if (step && assets[at + step]) show(at + step)
+  else if (e.key === " " && e.target.tagName !== "BUTTON" && last) act(last)
+  else return
+  e.preventDefault()
+})
+// A clicked button keeps the focus, and Enter would press it again instead of picking.
+addEventListener("click", e => { if (e.detail) e.target.closest?.("button")?.blur() })
+addEventListener("resize", () => lanes.forEach(l => l.span && paint(l)))
+addEventListener("beforeunload", flush)
+load().catch(() => { $("#count").textContent = "The page's server has stopped. Tell Claude in the chat." })
+if (served) setInterval(() => load().catch(() => {}), 15000)
+</script>
+</body>
+</html>
